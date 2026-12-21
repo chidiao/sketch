@@ -1,0 +1,12 @@
+/* 站点风格：小技 xiaoji（gamehub.xiaoji.com）
+ * 全站字体栈与渲染对齐原站。要换其它站点风格：
+ *   1. 新建 <站点>.css
+ *   2. 在 nuxt.config.ts 的 css 数组里，把这一项换成新文件（保持放在 base.css 之后）
+ *   3. 当前生效的站点风格，看 css 数组最后一项即可
+ */
+html,
+body {
+  font-family: Roboto, "Noto Sans SC", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

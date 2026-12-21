@@ -1,0 +1,159 @@
+// 案例封面一键生成：截 /full/... 的纯净画面 → 800×500 WebP
+//
+//   node skills/cover-capture/capture.mjs <slug>                 # 自有案例 → /full/demos/<slug>  → public/covers/demos/<slug>.webp
+//   node skills/cover-capture/capture.mjs <site>/<case>          # 复刻案例 → /full/<site>/<case> → public/covers/<site>/<case>.webp
+//   node skills/cover-capture/capture.mjs ... --wait 6000 --port 3000 --debug-port 9224
+//   node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 500   # 精确截视频第 21s
+//
+// 为什么用 CDP：localhost 页面带 Nuxt dev 的 HMR 长连接，
+// 直接 chrome --headless --screenshot 会卡住不退出；CDP 截完主动关闭即可。
+// 依赖：系统 Chrome、Node >= 22（全局 WebSocket）、npx sharp-cli（临时，不写进项目依赖）。
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+
+const args = process.argv.slice(2)
+const target = (args[0] || '').replace(/^\/+|\/+$/g, '')
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`)
+  return i > -1 ? args[i + 1] : fallback
+}
+if (!target) {
+  console.error('用法: node skills/cover-capture/capture.mjs <slug | site/case> [--port 3000] [--wait 4000] [--video-time 21]')
+  process.exit(1)
+}
+
+const root = resolve(import.meta.dirname, '../..')
+const port = opt('port', '3000')
+const wait = Number(opt('wait', '4000'))
+const debugPort = Number(opt('debug-port', '9224'))
+const videoTime = opt('video-time', null)
+const isDemo = !target.includes('/')
+const rel = isDemo ? `demos/${target}` : target
+const url = `http://localhost:${port}/full/${rel}`
+const tag = target.replace(/\//g, '-')
+const png = resolve(root, `.cover-${tag}.png`)
+const out = opt('out', resolve(root, 'public/covers', `${rel}.webp`))
+const profile = resolve(root, `.cover-chrome-${tag}`)
+
+const chrome = [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  process.env.CHROME_PATH,
+].find((p) => p && existsSync(p))
+if (!chrome) throw new Error('找不到 Chrome，可用 CHROME_PATH 指定')
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+let child
+let ws
+try {
+  rmSync(profile, { recursive: true, force: true })
+  child = spawn(chrome, [
+    '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
+    '--force-device-scale-factor=1', '--window-size=1440,900',
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
+    'about:blank',
+  ], { stdio: 'ignore' })
+
+  // 等调试端口就绪
+  let cdpTarget
+  for (let i = 0; i < 30 && !cdpTarget; i++) {
+    await sleep(400)
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()
+      cdpTarget = list.find((t) => t.type === 'page')
+    } catch { /* 还没起来 */ }
+  }
+  if (!cdpTarget) throw new Error('Chrome 调试端口未就绪')
+
+  ws = new WebSocket(cdpTarget.webSocketDebuggerUrl)
+  await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j) })
+  let id = 0
+  const pending = new Map()
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data)
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id) }
+  })
+  const send = (method, params = {}) => new Promise((res) => {
+    const i = ++id
+    pending.set(i, res)
+    ws.send(JSON.stringify({ id: i, method, params }))
+  })
+
+  await send('Page.enable')
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false,
+  })
+  await send('Page.navigate', { url })
+  // 等资源出画面：readyState、非 lazy 图片、视频有数据（最多 12s）
+  for (let i = 0; i < 30; i++) {
+    await sleep(400)
+    const r = await send('Runtime.evaluate', {
+      expression: `(()=>{if(document.readyState!=='complete')return false;
+        if([...document.images].filter(i=>i.loading!=='lazy').some(i=>!i.complete))return false;
+        if([...document.querySelectorAll('video')].some(v=>v.readyState<2))return false;
+        return true})()`,
+      returnByValue: true,
+    })
+    if (r.result?.result?.value === true) break
+  }
+
+  // 精确帧：暂停视频并 seek 到指定秒，同时把循环 CSS 动画同步到同一时刻
+  if (videoTime != null) {
+    const t = Number(videoTime)
+    if (!Number.isFinite(t) || t < 0) throw new Error('--video-time 需要非负秒数')
+    const r = await send('Runtime.evaluate', {
+      expression: `(async()=>{
+        const v=document.querySelector('video');
+        if(!v) return 'NO_VIDEO';
+        v.autoplay=false; v.loop=false; v.pause();
+        if(!Number.isFinite(v.duration)) return 'NO_DURATION';
+        const target=Math.min(${t}, Math.max(0, v.duration-0.04));
+        if(Math.abs(v.currentTime-target)>0.001){
+          await new Promise((res,rej)=>{
+            const to=setTimeout(()=>rej(new Error('seek timeout')),15000);
+            v.addEventListener('seeked',()=>{clearTimeout(to);res()},{once:true});
+            v.currentTime=target;
+          });
+        }
+        v.pause();
+        // 背景墙等 infinite 动画也定格到第 t 秒，整张封面是同一时刻
+        const anims=document.getAnimations().filter(a=>a.effect?.getTiming().iterations===Infinity);
+        for(const a of anims){ try{ a.pause(); a.currentTime=${t}*1000; }catch{} }
+        return JSON.stringify({duration:v.duration,currentTime:v.currentTime,paused:v.paused,
+          readyState:v.readyState,animationCount:anims.length});
+      })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    if (r.result?.exceptionDetails) throw new Error(`seek 失败: ${JSON.stringify(r.result.exceptionDetails)}`)
+    const state = r.result?.result?.value
+    if (typeof state !== 'string' || !state.startsWith('{')) throw new Error(`seek 失败: ${state}`)
+    console.log(`定格 ${t}s → ${state}`)
+  }
+  await sleep(wait) // 再等 hydration + 动画跑到有内容的一帧
+  const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+  if (!shot.result?.data) throw new Error(`截图失败: ${JSON.stringify(shot)}`)
+  writeFileSync(png, Buffer.from(shot.result.data, 'base64'))
+  console.log(`截图 ${url} → ${png}`)
+
+  mkdirSync(dirname(out), { recursive: true })
+  const r = spawnSync('npx', [
+    '-y', 'sharp-cli', '-i', png, '-o', out,
+    'resize', '800', '500', '-f', 'webp', '-q', '80',
+  ], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
+  if (r.status !== 0) throw new Error('sharp-cli 转换失败')
+  console.log(`封面 ${out} (800×500 WebP q80, ${(statSync(out).size / 1024).toFixed(1)} KB)`)
+} finally {
+  if (ws) ws.close()
+  if (child?.pid) {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+    } else {
+      child.kill()
+    }
+  }
+  rmSync(png, { force: true })
+  try { rmSync(profile, { recursive: true, force: true }) } catch { /* Chrome 退出稍慢，无妨 */ }
+}
