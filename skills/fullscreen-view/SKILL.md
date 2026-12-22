@@ -14,9 +14,9 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 ## 实现（3 处配合）
 
-1. `app/layouts/default.vue`：**唯一的 layout**，只做编排——渲染 `<AppSiteNav />`、`<AppCaseShell :is-case="isCase" :full="isFull" />`、`<slot />`。`isFull = route.query.full === '1'`（全屏是**站点级**的展示模式，任何页面加这个 query 都生效）；`isCase` 由路径段推导（`/demos/*` 或 `/<站点>/<案例>`），只用来决定要不要显示「进入全屏」入口。
+1. `app/layouts/default.vue`：**唯一的 layout**，只做编排——渲染 `<AppSiteNav />`、`<AppCaseShell :show-shell="showShell" :full="isFull" />`、`<slot />`。`isFull = route.query.full === '1'`（全屏是**站点级**的展示模式，任何页面加这个 query 都生效）；`showShell` = 案例页（路径段推导 `/demos/*` 或 `/<站点>/<案例>`）**或**页面声明了 `shellLinks`，决定外壳与「进入全屏」入口是否显示。变量表达「是否展示外壳」，不再用「是否案例页」命名。
    - nav **始终渲染**（不写 `v-if`），隐藏交给 CSS → 两种模式的 DOM 结构一致，hydration 不会 mismatch。
-   - `useHead({ htmlAttrs })` 把 `class="is-full"` 写到 `<html>` 上：SSR 时服务端知道 query，直接写对。
+   - `useHead({ htmlAttrs })` 把 `class="is-full"` 写到 `<html>` 上。**本站是纯 SSG、构建期没有 query**（见 `render-mode`），所以预渲染 HTML 里这段恒为空、`is-full` 实际靠第 3 步内联脚本补；这段只在「将来切混合模式、路由走 SSR 时」才会服务端写对，当前是幂等兜底。
 2. `app/assets/css/base.css`：全屏的实际开关。
 
    ```css
@@ -49,7 +49,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
    if (/[?&]full=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('is-full')
    ```
 
-   静态预渲染（`nuxt generate`）的 HTML 是构建期产物，不带 query → 服务端不会写 `is-full`；这段脚本在 `<head>` 里同步执行，早于首绘，导航栏不会闪一下。SSR（`nuxt build`）时服务端已经写好，脚本是幂等的。
+   本站纯 SSG（`nuxt generate`）：预渲染 HTML 是构建期产物，不带 query → 服务端不会写 `is-full`；这段脚本在 `<head>` 里同步执行，早于首绘，导航栏不会闪一下。**这是本站的实际生效路径**。将来若切混合模式（`nuxt build`，见 `render-mode`），SSR 路由的服务端会写好 `is-full`，这段脚本重复加类、幂等无害。
 
 ### 为什么是 query，而不是 `/full` 前缀
 
@@ -94,7 +94,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 - `visibility` 要写进 `transition` 列表：它本身是离散属性，写上之后 `visible → hidden` 在过渡结束时才切换，`hidden → visible` 则立刻可见并由 opacity 淡入。
 - **`--nav-h` 必须 `@property` 注册**：未注册的自定义属性不可插值，`padding-top` 会瞬间跳变，注册后才能和 nav 同步收回。
 - **按钮组位置固定**：两种视图都用 `top-[72px]`，切换时按钮组不移动（早期按模式切 `top-[72px]` / `top-6`，切换瞬间会跳一下，很突兀）。全屏时上方 72px 是空的，按钮位置不变反而更稳。
-- **新旧按钮交替**：普通视图是 1 个「全屏展示」，全屏是 2 个「退出全屏 / 返回主页」，用 `<TransitionGroup>` + 各自的 `key` 交叉淡入淡出；`leave-active-class` 加 `absolute left-0 top-0`，让离场的按钮脱离文档流，避免容器宽度抖动。
+- **新旧按钮交替**：「返回主页」两种视图都显示（`key="home"` 不带 `v-if="full"`）；只有「全屏展示 ↔ 退出全屏」按 `full` 互斥、用 `<TransitionGroup>` + 各自的 `key` 交叉淡入淡出。即普通视图 = 全屏展示 + 返回主页，全屏视图 = 退出全屏 + 返回主页；`leave-active-class` 加 `absolute left-0 top-0`，让离场的按钮脱离文档流，避免容器宽度抖动。
 - **过渡属性写在按钮自己身上，不能写在 Vue 的过渡类里**：按钮自带的 `transition-colors` 在 UnoCSS 产物里排在 `transition-all` **后面**（同优先级，后者胜），会把 `transition-property` 整个覆盖成「只过渡颜色」→ 透明度/位移直接跳变。正确做法：按钮用 `transition-all duration-300 ease-out`（过渡属性常驻，hover 变色也顺滑），`TransitionGroup` 的类只留状态（`opacity` / `translate` / `scale`），不再写 `transition-*`。
 - presetWind4 用的是独立的 `translate` / `scale` 属性（不是 `transform`）：采样要看 `getComputedStyle(el).translate` / `.scale`，看 `transform` 永远是 `none`。
 - **模式切换时外壳保持可见**：`useIdleChrome` 的 `reset()` 会隐藏外壳，那样就看不到交替动画了。`CaseShell` 监听 `route.fullPath`，判断只有 `full` 参数变化（同一路径）时调 `reveal()`（忽略抑制窗口、直接点亮并重置 idle 计时），换页面才 `reset()`。
@@ -106,23 +106,42 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 | 视图 | 按钮 | 图标 | 行为 |
 |---|---|---|---|
-| 普通（仅案例页） | 全屏展示 | `Fullscreen` | 跳同一路径 + `?full=1` |
+| 普通（展示外壳的页面） | 全屏展示 | `Fullscreen` | 跳同一路径 + `?full=1` |
 | 全屏 | 退出全屏 | `Minimize2` | 跳同一路径（去掉 query） |
-| 全屏 | 返回主页 | `Home` | 跳 `/` |
+| 两种视图都有 | 返回主页 | `Home` | 跳 `/` |
 
-- 外壳在「案例页」或「全屏模式」下渲染，普通案例页显示进入全屏的入口，全屏模式显示退出与返回。
+- 外壳在「案例页 / 声明了 shellLinks 的页面」或「全屏模式」下渲染；「返回主页」两种视图都显示（key 常驻，不参与交替），「全屏展示 ↔ 退出全屏」按 `full` 互斥交替。
 - 位置：**两种视图都固定 `top-[72px]`**，切换时不移动（见「过渡效果」）。
 - 按钮样式统一 `h-9 w-9 rounded-[10px]` 圆角矩形 + 毛玻璃底，图标 `size 15 / stroke-width 2.4`（见 `icons`）。
-- **默认视图不放返回链接**（导航已有「首页」），返回主页只在全屏视图里给。
+- **返回主页两种视图都给**：用户要求普通视图也能一键回主页，不必先退出全屏再点导航；`Home` 按钮不写 `v-if="full"`。
 - idle 自动显隐（逻辑在 `app/composables/useIdleChrome.ts`）：初始隐藏，`pointermove`/`pointerdown`/`keydown` 唤出，静止 **1.5s** 淡出（`CaseShell` 传 `useIdleChrome(1500, ...)`）；换页面时重置隐藏并短暂抑制指针事件，只切全屏模式时保持可见（见「过渡效果」）。
 - **封面截图不受影响**：截图是无头浏览器，没有任何指针事件，按钮组始终隐藏；全屏视图依旧只有案例主体入镜（见 `cover-capture` 的验收）。
 
 ## 加新案例的约定
 
-- 页面文件里**只写案例本身**（如 `app/pages/demos/xxx.vue` 里只放组件），不要自己写 nav / 返回按钮 / 全屏按钮，外壳统一在 layout。
+- 页面文件里**只写案例本身**（如 `app/pages/demos/xxx.vue` 里只放组件 + `useHead`），外壳按钮由 `definePageMeta({ shellLinks })` 声明后交给外壳渲染，不要自己写 nav / 返回按钮 / 全屏按钮 / 外链按钮，外壳统一在 layout。
 - 退出全屏 / 返回主页由外壳提供，页面自己不要写。
 - 外壳是展示层，允许随鼠标 idle 淡出。
 - nav 是 `fixed` 不占文档流，所以两种视图的案例舞台几何尺寸一致，全屏版封面能直接代表实际效果。
+
+### 页面级追加外链按钮
+
+页面可在 `definePageMeta` 里声明 `shellLinks`，往按钮组尾部追加外链按钮；外壳统一渲染，图标固定为 `Link`，页面不写 DOM。
+
+```js
+// app/pages/gamehub/scroll.vue
+definePageMeta({
+  shellLinks: [
+    { href: 'https://lenis.dev/', label: 'Lenis 官网' }
+  ]
+})
+```
+
+- `CaseShell.vue` 读 `route.meta.shellLinks`，`v-for` 渲染 `<a target="_blank" rel="noopener noreferrer">`，`:key` 用 `shell-link-${href}`，样式与内置按钮完全一致，`title` / `aria-label` 取 `label`。
+- 外壳渲染条件就是 `showShell || full`；`useIdleChrome` 的 enabled 同样用 `showShell || full`。`showShell` 在 layout 里算好（案例页或 `shellLinks` 非空），外壳内不重复推导。
+- **「全屏展示」入口跟着 `showShell` 走**：按钮条件写 `!full && showShell`。全屏是站点级模式，凡展示外壳的页面都给入口；不要再按「是否案例页」区分。
+- 外链按钮在两种视图下都显示（含「返回主页」后：普通视图 3 个、全屏视图 3 个），同样受 idle 显隐与按钮交替动画约束；离场时 `leave-active-class` 的 `absolute` 让它脱离文档流，不挤动容器。
+- 只支持外链这一种形态；内链按钮或需要不同图标时再扩 `shellLinks` 的字段与渲染分支。
 
 ## 导航锚点平滑滚动
 
@@ -162,6 +181,9 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 | 看不到新旧按钮交替的动画 | `useIdleChrome` 的 `reset()` 把外壳隐藏了 | 只切 `full` 参数时调 `reveal()` 保持可见，换页面才 `reset()` |
 | 按钮交替时容器宽度抖动 | 离场按钮还在 flex 流里占位 | `leave-active-class` 加 `absolute left-0 top-0` 让它脱离文档流 |
 | 按钮交替没有动画（透明度直接跳） | 按钮自带的 `transition-colors` 排在 `transition-all` 之后，覆盖了 `transition-property` | 按钮改用 `transition-all duration-300`，过渡类里只写状态 |
+| 页面声明 `shellLinks` 后按钮组不出现 | `showShell` 没把 `shellLinks` 算进去 | 在 layout 的 `showShell` 里加 `route.meta.shellLinks.length > 0` |
+| 改名后按钮组行为不一致 | 只改了 prop 名，外壳内 `v-if` / idle enabled / 入口条件仍用旧名或自行推导 | 三处统一用 `showShell`，外壳内不重复算 |
+| 全屏切换时外链按钮跟着离场按钮挤位 | 外链按钮被写成 `v-if="!full"` 或 key 与内置按钮重复 | 外链按钮不按 full 分支，key 用 `shell-link-${href}` |
 | 封面里出现 nav | 截的是没带 query 的 URL | 用 `?full=1`，或让脚本默认带上 |
 | `/gamehub` 的「返回首页」被 nav 盖住 | nav `fixed` 不占位，页面自己写的 padding 不够 | 页面根容器加 `pt-nav`（= `--nav-h`），不用手写像素 |
 | 小屏下拉面板看起来不是毛玻璃 | 面板自己写了 `bg-[#0b0c0e]/95` 盖住 header 的玻璃 | 面板放在 `<header>` 内且不设底色，继承同一层 `bg-.../55 + backdrop-blur-xl` |
@@ -170,7 +192,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 | 最后一组锚点滚不到顶部 | 文档高度不够，滚到底标题还在视口中间 | `<main>` 留 `pb-[45vh]` 滚动余量（改卡片数量后要重算） |
 | 锚点链接点了不高亮 | `isActive` 对 hash 项直接返回 `false`，锚点被当普通路由匹配 | 按滚动位置做 scroll spy，锚点项跟随 `activeSection` 高亮（见「锚点高亮」） |
 | 平滑滚动时高亮沿途乱跳 | 滚动事件在动画途中持续改写 `activeSection` | `route.hash` 变化时 `lockSection()` 锁 1200ms，锁定期内忽略滚动事件 |
-| 页面申请占位后 SSR 与客户端不一致 | 用运行时状态（`useState` 等）传标记，布局模板先于页面 setup 求值 | 占位改为页面类名 + CSS 变量，无跨组件传值 |
+| 页面申请占位后预渲染与客户端不一致 | 用运行时状态（`useState` 等）传标记，布局模板先于页面 setup 求值 | 占位改为页面类名 + CSS 变量，无跨组件传值 |
 | 占位页多出 56px 滚动条 | 页面根写了 `h-screen`，而内容盒已是 `100vh - 56px` | 页面根写 `min-h-screen` + 内容区 `min-h-[calc(100vh_-_var(--nav-h))]` |
 | nav 区与页面背景之间有断层 | 占位做在 layout 容器上，padding 区露出 body 背景 | 占位做在页面根容器上，padding 区由页面背景覆盖 |
 | 图墙长过视口、底部多出滚动条 | grid 的 `fr` 行被图片固有比例撑开 | 图片改 `absolute inset-0` 脱离文档流，行高只由内容区的 `min-height` 决定 |

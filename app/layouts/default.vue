@@ -4,11 +4,11 @@ import { sites } from '~/data/sites'
 
 const route = useRoute()
 
-const isCase = computed(() => {
+// 是否展示外壳：案例页或页面声明了外链
+const showShell = computed(() => {
   const seg = route.path.split('/').filter(Boolean)
-  if (seg.length < 2) return false
-  if (seg[0] === 'demos') return true
-  return sites.some((s) => s.slug === seg[0])
+  const pathIsCase = seg.length >= 2 && (seg[0] === 'demos' || sites.some((s) => s.slug === seg[0]))
+  return pathIsCase || (route.meta.shellLinks || []).length > 0
 })
 
 const isFull = computed(() => route.query.full === '1')
@@ -19,7 +19,7 @@ useHead({ htmlAttrs: computed(() => (isFull.value ? { class: 'is-full' } : {})) 
 <template>
   <div>
     <AppSiteNav />
-    <AppCaseShell :is-case="isCase" :full="isFull" />
+    <AppCaseShell :show-shell="showShell" :full="isFull" />
 
     <slot />
   </div>

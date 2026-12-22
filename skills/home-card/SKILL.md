@@ -13,11 +13,11 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 
 | 顺序 | section `id` / 锚点 | 徽章 | 标题 | 英文 | 内容 | 张数 |
 |---|---|---|---|---|---|---|
-| 01 | `#cases` | 品牌绿编号徽章 | 案例 | CASES | 官网卡 + `sites.cases` 全部复刻案例 | 4 |
-| 02 | `#demos` | 同上 | 随笔 | NOTES | `demos.js` 自有案例 | 2 |
+| 01 | `#cases` | 品牌绿编号徽章 | 案例 | CASES | 官网卡 + `sites.cases` 全部复刻案例 | 5 |
+| 02 | `#demos` | 同上 | 随笔 | NOTES | `demos.js` 自有案例 | 3 |
 | 03 | `#components` | 同上 | 组件 | COMPONENTS | `components.js` 展示型组件 | 1 |
 
-全站 7 张卡，**编号跨分区全局连续 001–007**（不是每组从 001 重来）。
+全站 9 张卡，**编号跨分区全局连续 001–009**（不是每组从 001 重来）。
 
 ### 分区标题（好看但克制）
 
@@ -42,16 +42,17 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 | 卡片 | 封面 | 跳转 |
 |---|---|---|
 | 001 官网截图卡 | `public/covers/gamehub.webp` 图片路径 | 官网外链（`<a target="_blank">`） |
-| 002–004 复刻案例 | `public/covers/gamehub/<case>.webp` 图片路径 | `/gamehub/<case>` |
-| 005–006 自有 demo | `public/covers/demos/<slug>.webp` 图片路径 | `/demos/<slug>` |
-| 007 组件卡 | **文字 `Bubble`**（见下） | `/components/<slug>` 展示页 |
+| 002–005 复刻案例 | `public/covers/gamehub/<case>.webp` 图片路径 | `/gamehub/<case>` |
+| 006–007 自有 demo | `public/covers/demos/<slug>.webp` 图片路径 | `/demos/<slug>` |
+| 008 自有 demo（css-patterns） | **文字 `CSS 图案`**（见下） | `/demos/css-patterns` |
+| 009 组件卡 | **文字 `Bubble`**（见下） | `/components/<slug>` 展示页 |
 
 **两行文案的含义（别搞反）**：
 
 | 卡片 | 第一行 | 第二行 |
 |---|---|---|
 | 官网卡 | 站点 `name`（盖世游戏） | `官网` |
-| 复刻案例卡 | **站点 `name`（盖世游戏）** | **案例 `label`（兼容动画 / 玩家评价 / 首屏背景）** |
+| 复刻案例卡 | **站点 `name`（盖世游戏）** | **案例 `label`（兼容动画 / 玩家评价 / 首屏背景 / 整屏滚动）** |
 | 自有 demo 卡 | demo `label`（代码雨 / 占位图墙） | demo `short`（Canvas 字符雨 / Picsum 随机画廊） |
 | 组件卡 | 组件 `label`（光泽泡泡） | 组件 `short`（纯 CSS 光泽球） |
 
@@ -84,7 +85,7 @@ hero 的字标与大标题共用同一条渐变 `linear-gradient(100deg,#f4ffd0 
 
 判定规则写在组件里（正则），不要在数据里加 `coverType` 之类的冗余字段。文字封面：底色 `#0e0f16`，`[background-image:...]` 双径向柔光取 `--h`/`--h2`（26% / 20%），文字用 hero 同款渐变 + `bg-clip-text text-transparent`，`text-[clamp(20px,2.6vw,28px)] font-semibold tracking-[.08em]`，`px-6` 留边。空占位柔光更淡（20% / 15%）、不放文字也不放「待补」图标。
 
-目前 007 用文字封面 `cover: 'Bubble'`（`app/data/components.js`）；想留空把值改回 `''` 即可，图片封面补齐后直接换成 `'/covers/...'` 路径，组件代码不用动。
+目前 009 用文字封面 `cover: 'Bubble'`（`app/data/components.js`）；008 的多屏 demo 用文字封面 `cover: 'CSS 图案'`（`app/data/demos.js`）；整屏滚动案例也是文字封面 `cover: '整屏滚动'`（`app/data/sites.js`）。想留空把值改回 `''` 即可，图片封面补齐后直接换成 `'/covers/...'` 路径，组件代码不用动。
 
 ## 卡片结构
 
@@ -161,4 +162,4 @@ curl -s http://localhost:3000/_nuxt/__uno.css | grep -o "aspect-\[8/5\]" | sort 
 grep -E "AppSiteTile|AppCaseCard" .nuxt/components.d.ts
 ```
 
-应为 `200` 且匹配到 `aspect-[8/5]`；目视确认三组标题（编号/中文/英文/细线/数量）、编号 001–007 连续、图片/文字/空三态封面、官网卡为外链。再用 CDP 点导航三项，确认平滑滚动到对应 section 且标题不被 nav 遮挡（脚本见 `fullscreen-view` 验收思路）。
+应为 `200` 且匹配到 `aspect-[8/5]`；目视确认三组标题（编号/中文/英文/细线/数量）、编号 001–009 连续、图片/文字/空三态封面、官网卡为外链。再用 CDP 点导航三项，确认平滑滚动到对应 section 且标题不被 nav 遮挡（脚本见 `fullscreen-view` 验收思路）。

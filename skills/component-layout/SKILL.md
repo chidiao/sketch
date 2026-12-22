@@ -16,15 +16,18 @@ app/components/
 │   ├── SiteNav.vue
 │   └── SiteTile.vue
 ├── common/             通用可复用 / 展示型组件（新增「组件」分类的落位）
-│   └── bubble/         多文件组件各占一个目录
+│   ├── CodeBlock.vue   单文件组件平铺
+│   └── bubble/         多文件组件各占一个目录（目录小写，见 component-naming）
 │       ├── index.vue
 │       └── bubble.css
 ├── gamehub/            优秀案例组 · 盖世游戏
 │   ├── CompatPanel.vue
 │   ├── HeroPanel.vue
-│   └── ReviewsPanel.vue
+│   ├── ReviewsPanel.vue
+│   └── ScrollStage.vue
 └── demos/              自有 demo 案例组
     ├── CodeRain.vue
+    ├── CssPatterns.vue
     └── PicsumWall.vue
 ```
 
@@ -39,9 +42,11 @@ app/components/
 
 后续按同一模式扩 `components/<组名>/` 即可，不用改划分规则。组名与 `sites.js` 的 slug 对齐（现为 `gamehub`，不用厂商名 `xiaoji`，粒度过大）。
 
+`common/` 里也放**内部复用件**（不进首页 grid、无详情页）：如 `CodeBlock.vue` 基于 `shiki` 做代码高亮，props 为 `code`（必填）/ `lang`（默认 `css`）/ `theme`（默认 `github-dark`），用 `codeToHtml` 顶层 await 在构建期预渲染（本站纯 SSG，见 `render-mode`），卡片外观统一在组件内。页面里传代码字符串即可，不要各自手写 `<pre>` 或 token 颜色（见 `case-stage`）。
+
 **不要往 `app/components/` 根目录直接放 .vue**：根目录平铺会丢掉分类信息。
 
-**多文件组件必须独占一个目录**：只要组件不止一个 `.vue`（或还要带 `.css` / 图片 / 逻辑文件），就在所属分类下再建一层 `<组件名>/`，入口用 `index.vue`，附带文件同目录放。否则 `common/` 会迅速堆满 `Xxx.vue` + `Xxx.css` 而分不清谁配谁。Nuxt 会把 `index.vue` 命名为**目录名 + 上层分类前缀**：`components/common/bubble/index.vue` → `<CommonBubble />`，与单文件写法得到的名字一致，所以加目录不影响调用方。
+**命名与目录粒度**（大小写、单文件平铺 / 多文件建目录 / 需分类分组、自动导入名推导）由 `component-naming` 统一约束，适用于整个 `app/components/`，本文只讲「放哪个分类」。要点：目录名小写 / kebab-case，SFC 文件名 PascalCase；单文件平铺 `<Name>.vue`，多文件才建 `<name>/` + `index.vue`（如 `common/bubble/`）。Nuxt 会把 `index.vue` 命名为**目录名 + 上层分类前缀**：`components/common/bubble/index.vue` → `<CommonBubble />`，与单文件写法同名，加目录不影响调用方。
 
 ## 自动导入与组件名
 
@@ -55,9 +60,11 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | `app/components/app/SiteNav.vue` | `<AppSiteNav />` |
 | `app/components/app/SiteTile.vue` | `<AppSiteTile />` |
 | `app/components/common/bubble/index.vue` | `<CommonBubble />` |
+| `app/components/common/CodeBlock.vue` | `<CommonCodeBlock />` |
 | `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
 | `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
 | `app/components/demos/PicsumWall.vue` | `<DemosPicsumWall />` |
+| `app/components/demos/CssPatterns.vue` | `<DemosCssPatterns />` |
 
 声明可在 `.nuxt/components.d.ts` 里查（还有对应的 `Lazy*` 名）。显式 import 时路径写全，如 `import GitHubMark from '~/components/app/GitHubMark.vue'`；此时局部名不带前缀。
 
@@ -68,13 +75,13 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 - 组件卡的**截图封面链路尚未落地**：`app/data/components.js` 里 `cover` 暂用文字 `'Bubble'`，由 `AppCaseCard` 渲染成渐变文字封面；`cover` 支持图片路径 / 文字 / 空三态（见 `home-card` / `cover-capture`）。
 - `app/` 下的组件是站点外壳的一部分，不算案例内容。
 
-案例页仍只负责引用组件 + `useHead`，外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
+案例页仍只负责引用组件 + `useHead`（外壳外链用 `definePageMeta({ shellLinks })` 声明），外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
 
-**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" :full="isFull" />`、`<slot />`（顶部占位由 `:root` 的 `--nav-h` 决定，见 `fullscreen-view`）。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构，也不再决定页面的顶部占位与高度——那由页面自己用 `pt-nav`（另有 `pt-nav-2` / `-pt-nav-2` 增减）与 `min-h-[calc(100vh_-_var(--nav-h))]` 声明，见 `fullscreen-view`。
+**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :show-shell="showShell" :full="isFull" />`、`<slot />`（顶部占位由 `:root` 的 `--nav-h` 决定，见 `fullscreen-view`）。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构，也不再决定页面的顶部占位与高度——那由页面自己用 `pt-nav`（另有 `pt-nav-2` / `-pt-nav-2` 增减）与 `min-h-[calc(100vh_-_var(--nav-h))]` 声明，见 `fullscreen-view`。
 
 ## 首个展示型组件：Bubble
 
-迁移自 `D:/git/code` 的 `cases/components/bubble/`，落在 `app/components/common/bubble/`，含 `index.vue` + `bubble.css`（组件内 `import './bubble.css'`）。去掉 TS 标注以匹配项目风格（用运行时 `defineProps` + 默认值，`computed` 走 Nuxt 自动导入）；CSS 数值与视觉保持原样，只把实现原理类注释精简成标题式短标签。
+迁移自 `D:/git/code` 的 `cases/components/bubble/`，落在 `app/components/common/bubble/`（目录名小写，按 `component-naming`），含 `index.vue` + `bubble.css`（组件内 `import './bubble.css'`）。去掉 TS 标注以匹配项目风格（用运行时 `defineProps` + 默认值，`computed` 走 Nuxt 自动导入）；CSS 数值与视觉保持原样，只把实现原理类注释精简成标题式短标签。
 
 展示页 `app/pages/components/bubble.vue`：标题 + 一句话说明、两个预览（默认七色 / 自定义尺寸配色）、极简 Props 三行。用自动导入名 `<CommonBubble />` 直接调用，不写 import —— 静态标签是编译期解析，与运行时 `resolveComponent` 的风险无关。
 
@@ -119,4 +126,4 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
 curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/components/bubble?full=1"   # 200 但仍是内容页
 ```
 
-应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` 等声明；首页、5 个案例页、组件展示页均 `200`。组件展示页是内容页，不提供「进入全屏」入口（但 `?full=1` 仍会隐藏导航栏）。
+应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` / `DemosCssPatterns` 等声明；首页、6 个案例页、组件展示页均 `200`。组件展示页是内容页，不提供「进入全屏」入口（但 `?full=1` 仍会隐藏导航栏）。

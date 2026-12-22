@@ -1,14 +1,17 @@
 <script setup>
 // 案例页外壳
-import { Fullscreen, Home, Minimize2 } from '@lucide/vue'
+import { Link, Fullscreen, Home, Minimize2 } from '@lucide/vue'
 
 const props = defineProps({
-  isCase: { type: Boolean, default: false },
+  showShell: { type: Boolean, default: false },
   full: { type: Boolean, default: false },
 })
 const route = useRoute()
 
-const { visible: chromeVisible, show: showChrome, reset, reveal } = useIdleChrome(1500, () => props.isCase || props.full)
+// 页面级追加的外链按钮，图标固定为 Link
+const shellLinks = computed(() => route.meta.shellLinks || [])
+
+const { visible: chromeVisible, show: showChrome, reset, reveal } = useIdleChrome(1500, () => props.showShell || props.full)
 
 // 只切换全屏模式时保持外壳可见，好让新旧按钮的交替动画能被看到；换页面才收起
 const isFullPath = (p) => /[?&]full=1(?:&|$)/.test(p || '')
@@ -23,7 +26,7 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
 
 <template>
   <div
-    v-if="isCase || full"
+    v-if="showShell || full"
     class="fixed left-6 top-[72px] z-50 transition-opacity duration-500"
     :class="chromeVisible ? 'opacity-100' : 'pointer-events-none opacity-0'"
     @pointerenter="showChrome"
@@ -38,7 +41,7 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
       leave-to-class="-translate-x-3 scale-90 opacity-0"
     >
       <NuxtLink
-        v-if="!full"
+        v-if="!full && showShell"
         key="enter-full"
         :to="fullTo"
         class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
@@ -60,7 +63,6 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
       </NuxtLink>
 
       <NuxtLink
-        v-if="full"
         key="home"
         to="/"
         class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
@@ -69,6 +71,19 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
       >
         <Home :size="15" :stroke-width="2.4" />
       </NuxtLink>
+
+      <a
+        v-for="link in shellLinks"
+        :key="`shell-link-${link.href}`"
+        :href="link.href"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
+        :title="link.label"
+        :aria-label="link.label"
+      >
+        <Link :size="15" :stroke-width="2.4" />
+      </a>
     </TransitionGroup>
   </div>
 </template>

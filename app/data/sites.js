@@ -35,6 +35,15 @@ export const sites = [
         cover: '/covers/gamehub/hero.webp',
         hue: ['#84CC16', '#2563EB'],
         tags: ['Vue 3', 'CSS Animation', 'Video']
+      },
+      {
+        title: '整屏滚动吸附',
+        label: '整屏滚动',
+        desc: 'Lenis 平滑滚动 + 整屏吸附，一次手势翻一屏',
+        to: '/gamehub/scroll',
+        cover: '整屏滚动',
+        hue: ['#7C3AED', '#22D3EE'],
+        tags: ['Vue 3', 'Lenis', 'Scroll Snap']
       }
     ]
   }

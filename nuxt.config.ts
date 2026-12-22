@@ -10,6 +10,8 @@ export default defineNuxtConfig({
       },
     },
   },
+  // 纯 SSG：nuxt generate 构建期爬链预渲染全部路由，部署静态产物，无运行时 SSR
+  // 将来若需 SSR 走混合模式（改 nuxt build + routeRules），见 skills/render-mode
   prerender: {
     crawlLinks: true,
   },
