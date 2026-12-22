@@ -34,7 +34,7 @@ const groups = computed(() => {
 
 <template>
   <!-- Hero -->
-  <main class="mx-auto max-w-[1200px] px-6 pb-[45vh]">
+  <main class="mx-auto min-h-screen max-w-[1200px] px-6 pt-nav pb-[49vh]">
     <header class="grid items-center gap-10 py-14 md:grid-cols-[minmax(0,.9fr)_minmax(0,1fr)] md:gap-20 md:py-20">
       <div class="flex items-center gap-6">
         <img class="h-[76px] w-[76px] flex-none md:h-[104px] md:w-[104px]" src="/logo.svg" alt="Sketch logo">

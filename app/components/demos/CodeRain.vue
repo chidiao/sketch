@@ -55,7 +55,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative h-screen w-full overflow-hidden bg-slate-950">
+  <div class="relative min-h-screen w-full overflow-hidden bg-slate-950">
     <canvas ref="canvas" class="absolute inset-0 block h-full w-full" />
   </div>
 </template>

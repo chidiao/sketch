@@ -14,10 +14,10 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 | 顺序 | section `id` / 锚点 | 徽章 | 标题 | 英文 | 内容 | 张数 |
 |---|---|---|---|---|---|---|
 | 01 | `#cases` | 品牌绿编号徽章 | 案例 | CASES | 官网卡 + `sites.cases` 全部复刻案例 | 4 |
-| 02 | `#demos` | 同上 | 随笔 | NOTES | `demos.js` 自有案例 | 1 |
+| 02 | `#demos` | 同上 | 随笔 | NOTES | `demos.js` 自有案例 | 2 |
 | 03 | `#components` | 同上 | 组件 | COMPONENTS | `components.js` 展示型组件 | 1 |
 
-全站 6 张卡，**编号跨分区全局连续 001–006**（不是每组从 001 重来）。
+全站 7 张卡，**编号跨分区全局连续 001–007**（不是每组从 001 重来）。
 
 ### 分区标题（好看但克制）
 
@@ -33,7 +33,7 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 
 - section 带 `scroll-mt-[72px]`（避开 `fixed h-14` nav），`id` 与导航 `to` 的 hash 一致。
 - 导航三项 `to: '/#cases'` / `'/#demos'` / `'/#components'`，平滑滚动由 `app/router.options.ts` 的 `scrollBehavior` 提供（`{ el: to.hash, behavior: 'smooth', top: 72 }`），同页与跨页都生效；详见 `fullscreen-view`。
-- **`<main>` 底部必须有 `pb-[45vh]` 左右的滚动余量**：最后一组要滚到视口上方 72px，若文档高度不够会「滚到底但标题仍停在中间」。实测 1440×900 下 `#components` 在 1557px，需要 maxScroll ≥ 1485，无底部留白时只有 1130，标题停在 427px。调整分组数量/卡片高度时要重算这个余量。
+- **`<main>` 底部必须有 `pb-[49vh]` 左右的滚动余量**：最后一组要滚到视口上方 72px，若文档高度不够会「滚到底但标题仍停在中间」。实测 1440×900 下 `#components` 在 1557px、该分组高 393px，需要 maxScroll ≥ 1485（当前 1491），无底部留白时只有 1130，标题停在 427px。调整分组数量/卡片高度时要重算这个余量。
 
 ### 数据拼装
 
@@ -43,8 +43,8 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 |---|---|---|
 | 001 官网截图卡 | `public/covers/gamehub.webp` 图片路径 | 官网外链（`<a target="_blank">`） |
 | 002–004 复刻案例 | `public/covers/gamehub/<case>.webp` 图片路径 | `/gamehub/<case>` |
-| 005 自有 demo | `public/covers/demos/<slug>.webp` 图片路径 | `/demos/<slug>` |
-| 006 组件卡 | **文字 `Bubble`**（见下） | `/components/<slug>` 展示页 |
+| 005–006 自有 demo | `public/covers/demos/<slug>.webp` 图片路径 | `/demos/<slug>` |
+| 007 组件卡 | **文字 `Bubble`**（见下） | `/components/<slug>` 展示页 |
 
 **两行文案的含义（别搞反）**：
 
@@ -52,7 +52,7 @@ description: sketch 项目首页 grid 卡片的固定设计规范。当需要新
 |---|---|---|
 | 官网卡 | 站点 `name`（盖世游戏） | `官网` |
 | 复刻案例卡 | **站点 `name`（盖世游戏）** | **案例 `label`（兼容动画 / 玩家评价 / 首屏背景）** |
-| 自有 demo 卡 | demo `label`（代码雨） | demo `short`（Canvas 字符雨） |
+| 自有 demo 卡 | demo `label`（代码雨 / 占位图墙） | demo `short`（Canvas 字符雨 / Picsum 随机画廊） |
 | 组件卡 | 组件 `label`（光泽泡泡） | 组件 `short`（纯 CSS 光泽球） |
 
 「第一行是站点名」**只对复刻站点的案例生效**：同一站点的官网卡和案例卡共享第一行，靠第二行区分。自有 demo 与组件都没有站点归属，第一行用自己名称，第二行用极简描述。因此 `sites.js` 的 `cases` 里**没有 `short` 字段**，`label` 就是卡片第二行。
@@ -84,7 +84,7 @@ hero 的字标与大标题共用同一条渐变 `linear-gradient(100deg,#f4ffd0 
 
 判定规则写在组件里（正则），不要在数据里加 `coverType` 之类的冗余字段。文字封面：底色 `#0e0f16`，`[background-image:...]` 双径向柔光取 `--h`/`--h2`（26% / 20%），文字用 hero 同款渐变 + `bg-clip-text text-transparent`，`text-[clamp(20px,2.6vw,28px)] font-semibold tracking-[.08em]`，`px-6` 留边。空占位柔光更淡（20% / 15%）、不放文字也不放「待补」图标。
 
-目前 006 用文字封面 `cover: 'Bubble'`（`app/data/components.js`）；想留空把值改回 `''` 即可，图片封面补齐后直接换成 `'/covers/...'` 路径，组件代码不用动。
+目前 007 用文字封面 `cover: 'Bubble'`（`app/data/components.js`）；想留空把值改回 `''` 即可，图片封面补齐后直接换成 `'/covers/...'` 路径，组件代码不用动。
 
 ## 卡片结构
 
@@ -132,7 +132,7 @@ hero 的字标与大标题共用同一条渐变 `linear-gradient(100deg,#f4ffd0 
 | hover 难看 | 自己加了上浮 + 绿框 + 缩放 | 只做光晕 + 标题变亮 |
 | 截图脚本卡住 | 无头 Chrome 截 localhost 被 HMR 长连接挂住 | 外链官网用 `--screenshot`；本地案例用 CDP 截 `/full/...`（见 `cover-capture`） |
 | 封面里带着 nav | 截了默认路由 | 截 `/full` 全屏视图，纯舞台无外壳 |
-| 内页顶部内容被导航盖住 | nav 是 `fixed` 不占文档流，页面各自补 padding 易漏 | `layouts/default.vue` 对普通页面统一加 `pt-14`（见 `fullscreen-view`） |
+| 内页顶部内容被导航盖住 | nav 是 `fixed` 不占文档流，页面各自补 padding 易漏 | 页面根容器加 `pt-nav`（= `--nav-h`，见 `fullscreen-view`） |
 | 案例封面里出现大标题 | 复刻时把原站标题一起搬了 | 案例舞台只留主体并居中（见 `case-stage`） |
 | `cover` 留空时卡片破图 / 塌高 | `<img :src="">` 会请求当前页且尺寸丢失 | `coverKind === 'empty'` 切到 8:5 占位 div |
 | 文字被当成图片路径 | 判定只看「有没有值」 | 用正则区分路径/后缀与纯文字，`coverKind` 三路渲染 |
@@ -148,4 +148,4 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/
 curl -s http://localhost:3000/_nuxt/__uno.css | grep -o "site-tile\|aspect-\[8/5\]" | sort -u
 ```
 
-应为 `200` 且匹配到 `site-tile`；目视确认三组标题（编号/中文/英文/细线/数量）、编号 001–006 连续、图片/文字/空三态封面、官网卡为外链。再用 CDP 点导航三项，确认平滑滚动到对应 section 且标题不被 nav 遮挡（脚本见 `fullscreen-view` 验收思路）。
+应为 `200` 且匹配到 `site-tile`；目视确认三组标题（编号/中文/英文/细线/数量）、编号 001–007 连续、图片/文字/空三态封面、官网卡为外链。再用 CDP 点导航三项，确认平滑滚动到对应 section 且标题不被 nav 遮挡（脚本见 `fullscreen-view` 验收思路）。

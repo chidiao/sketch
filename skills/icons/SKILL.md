@@ -61,6 +61,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 | `app/pages/index.vue` | `Sparkles`（hero 标签） |
 | `app/components/app/CaseCard.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |
 | `app/pages/skills/[...slug].vue` | `Menu` `X` `ChevronDown`（小屏文档目录折叠按钮） |
+| `app/components/demos/PicsumWall.vue` | `Shuffle`（换一批）、`LoaderCircle`（加载中）、`Copy` `Check`（复制提示） |
 | `app/pages/gamehub/index.vue` | `ArrowUpRight`（访问原站按钮）、`MoveUpRight`（列表右侧圆形图标徽章）、`ArrowLeft`（仅站点不存在时的兜底页） |
 
 导航共 6 项：首页 / 案例 / 随笔 / 组件 / Skills / GitHub。中间三项是**首页分区锚点** `to: '/#cases'` / `'/#demos'` / `'/#components'`（图标 `Layers` / `PenLine` / `Boxes`），点击平滑滚动，见 `fullscreen-view`；`isActive` 对含 `#` 的项返回 `false`，不做路由高亮，`:key` 用 `label` 不用 `to`。末尾是 GitHub 仓库外链（`https://github.com/chidiao/sketch`）：桌面**只显示品牌图标**（`title` / `aria-label` 补名称），小屏折叠面板里与其余项**完全一致**（图标 + 文字 + 同一套样式）。`nav` 数组用 `external: true` 标记，配 `tag` / `attrs` 在 `<a target="_blank">` 与 `NuxtLink` 间切换，桌面与折叠面板共用这一份数据。

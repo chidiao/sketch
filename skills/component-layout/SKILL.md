@@ -23,7 +23,8 @@ app/components/
 │   ├── HeroPanel.vue
 │   └── ReviewsPanel.vue
 └── demos/              自有 demo 案例组
-    └── CodeRain.vue
+    ├── CodeRain.vue
+    └── PicsumWall.vue
 ```
 
 ## 判定标准
@@ -54,6 +55,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | `app/components/common/bubble/index.vue` | `<CommonBubble />` |
 | `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
 | `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
+| `app/components/demos/PicsumWall.vue` | `<DemosPicsumWall />` |
 
 声明可在 `.nuxt/components.d.ts` 里查（还有对应的 `Lazy*` 名）。显式 import 时路径写全，如 `import GitHubMark from '~/components/app/GitHubMark.vue'`；此时局部名不带前缀。
 
@@ -66,7 +68,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 
 案例页仍只负责引用组件 + `useHead`，外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
 
-**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、给普通页面补 `pt-14` 占位。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构。
+**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、`<slot />`（根 div 上挂 `[--nav-h:56px]` 声明本布局有导航）。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构，也不再决定页面的顶部占位与高度——那由页面自己用 `pt-nav` / `min-h-nav` 声明，见 `fullscreen-view`。
 
 ## 首个展示型组件：Bubble
 
@@ -115,4 +117,4 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/full/components/bubble   # 404
 ```
 
-应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` 等声明；首页、4 个案例页、组件展示页均 `200`，组件展示页没有 `/full` 版。
+应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` 等声明；首页、5 个案例页、组件展示页均 `200`，组件展示页没有 `/full` 版。

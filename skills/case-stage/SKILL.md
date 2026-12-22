@@ -20,9 +20,12 @@ description: sketch 项目案例页的舞台规范：不放标题与说明、只
 | `gamehub/CompatPanel.vue` | `.vc` `height:100vh` | `display:grid; place-items:center`，内层 `.fit` 424×704 固定 |
 | `gamehub/ReviewsPanel.vue` | `.reviews` `min-height:100vh` | `display:flex; flex-direction:column; justify-content:center`，`.rv-wrap` 两行跑马灯 |
 | `gamehub/HeroPanel.vue` | `.hero` `min-height:100vh` | `display:flex; align-items:center; justify-content:center`，背景墙绝对定位铺满 |
-| `demos/CodeRain.vue` | `h-screen w-full` | canvas `absolute inset-0` 铺满，本身就是满屏主体 |
+| `demos/CodeRain.vue` | `min-h-screen w-full` | canvas `absolute inset-0` 铺满，本身就是满屏主体 |
+| `demos/PicsumWall.vue` | `min-h-screen pt-nav` + 内层 `min-h-nav` | 3 行 grid 铺满，第一张跨 2×2 |
 
 路径相对 `app/components/`，自动导入名带目录前缀（如 `<GamehubCompatPanel />`），见 `component-layout`。
+
+根容器默认写 `min-h-screen`（满屏铺满，页面更高时自然变长）。若该案例页要在默认视图里避开固定 nav，根容器加 `pt-nav`（`--nav-h`，默认视图 56px、`/full` 视图 0），内容区用 `min-h-nav`（`calc(100vh - var(--nav-h))`）而不是 `h-full`（父级只有 `min-height` 时百分比不解析）。见 `fullscreen-view` 的「页面级导航占位」。
 
 `ReviewsPanel` 的标题曾带 `margin-bottom:52px`，去掉标题后靠 `justify-content:center` 自然居中；不要改成 `padding` 补偿。
 

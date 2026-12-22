@@ -44,7 +44,7 @@ docs/                       # 原站拆解笔记
 
 **三条内容线**：复刻是「站点 → 案例」两层（`sites.js`）；自有案例扁平一层（`demos.js`，靠 `kind` + `tags` 分类）；展示型组件是 `components.js` + `/components/<slug>` 详情页（`common/` 下的组件由详情页展示，详情页是内容页、不走 `/full`）。首页**按分类拆成三个 section**（案例 / 随笔 / 组件），各带设计感标题与锚点 `#cases` / `#demos` / `#components`，导航三项点击平滑滚动到锚点（`app/router.options.ts`）；卡片编号跨分区全局连续。
 
-**路由**：`/` 首页 · `/gamehub` 站点页 · `/gamehub/{compat,reviews,hero}` 案例页 · `/demos/code-rain` · `/components/bubble` 组件详情页 · `/skills`（跳本文）· `/skills/<name>/skill` 文档页 · 任意案例页加 `/full` 前缀为全屏版（`/skills/**`、`/components/**` 已排除）· `/gamehub-compat` 301 到 `/gamehub/compat`。
+**路由**：`/` 首页 · `/gamehub` 站点页 · `/gamehub/{compat,reviews,hero}` 案例页 · `/demos/code-rain` · `/demos/picsum` · `/components/bubble` 组件详情页 · `/skills`（跳本文）· `/skills/<name>/skill` 文档页 · 任意案例页加 `/full` 前缀为全屏版（`/skills/**`、`/components/**` 已排除）· `/gamehub-compat` 301 到 `/gamehub/compat`。
 
 ## 三、核心约定速查
 
@@ -58,6 +58,7 @@ docs/                       # 原站拆解笔记
 | 封面 | 800×500 WebP q80 <100KB，一案例一张，`capture.mjs` 截 `/full/...` 实拍，不复用缩略图 | `cover-capture` |
 | 图标 | 外壳一律 `@lucide/vue`；唯一内联 SVG 例外 `GitHubMark.vue`；复刻组件内部优先原站素材 | `icons` |
 | 导航 | `fixed h-14` 毛玻璃；桌面横向、小屏汉堡按钮（disclosure button）；案例/随笔/组件指向首页锚点并平滑滚动，高亮跟随滚动分区（scroll spy + 点击锁定）；Skills 打开本文 | `fullscreen-view` |
+| 导航占位 | 页面自己声明：根容器加 `pt-nav` 让位、内容区 `min-h-nav`；`--nav-h` 由有导航的 layout 设置（全屏视图为 0） | `fullscreen-view` |
 | 注释 | 只留标题式短标签，不写实现原理/原因/机制说明 | 各 skill 的踩坑表 |
 | 字体 | 站点风格写在 `xiaoji.css`，在 `base.css` 之后引用覆盖 | — |
 

@@ -8,7 +8,7 @@ useHead({ title: `${site.name} · Sketch` })
 </script>
 
 <template>
-  <main v-if="site" class="mx-auto max-w-[900px] px-6 pb-24 pt-14">
+  <main v-if="site" class="mx-auto max-w-[900px] px-6 pb-24 pt-nav">
     <header class="grid grid-cols-1 items-center gap-7 border-b border-white/10 pb-9 md:grid-cols-[300px_1fr]">
       <div class="aspect-[8/5] overflow-hidden rounded-[14px] bg-[#14161a] max-md:max-w-[320px]">
         <img :src="site.cover" :alt="site.name" class="block h-full w-full object-cover object-top">
@@ -47,7 +47,7 @@ useHead({ title: `${site.name} · Sketch` })
     </section>
   </main>
 
-  <main v-else class="mx-auto max-w-[900px] px-6 pt-16 pb-10">
+  <main v-else class="mx-auto max-w-[900px] px-6 pt-nav pb-10">
     <h1 class="text-2xl">站点不存在</h1>
     <NuxtLink to="/" class="inline-flex items-center gap-[7px] text-sm text-[#d2ff30]">
       <ArrowLeft :size="14" :stroke-width="1.8" />回到首页

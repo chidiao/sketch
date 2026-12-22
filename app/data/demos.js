@@ -12,6 +12,18 @@ export const demos = [
     tags: ['Vue 3', 'Canvas', 'setInterval'],
     to: '/demos/code-rain',
   },
+  {
+    slug: 'picsum',
+    title: '占位图墙',
+    label: '占位图墙',
+    short: 'Picsum 随机画廊',
+    desc: 'Lorem Picsum 随机取图，杂志式拼贴排布，点击复制图片地址',
+    cover: '/covers/demos/picsum.webp',
+    hue: ['#818CF8', '#22D3EE'],
+    kind: '视觉',
+    tags: ['Vue 3', 'Fetch', 'CSS Grid'],
+    to: '/demos/picsum',
+  },
 ]
 
 export function findDemo(slug) {

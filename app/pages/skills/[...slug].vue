@@ -24,7 +24,7 @@ useHead({ title: `${path === ROOT ? '规范总览' : doc.value.name || doc.value
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-[1400px]">
+  <div class="mx-auto flex min-h-screen max-w-[1400px] pt-nav">
     <aside class="sticky top-14 hidden h-[calc(100vh-56px)] w-[262px] flex-none overflow-y-auto border-r border-white/8 px-6 py-8 md:block">
       <div class="mb-4 px-3 text-[11px] font-semibold tracking-[.14em] text-white/35">SKILLS</div>
       <nav class="flex flex-col gap-1">

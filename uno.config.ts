@@ -12,6 +12,9 @@ export default defineConfig({
     }),
   ],
   shortcuts: {
+    // 导航占位：--nav-h 由有导航的布局设置
+    'pt-nav': 'pt-[var(--nav-h)]',
+    'min-h-nav': 'min-h-[calc(100vh_-_var(--nav-h))]',
     // 首页卡片
     'site-tile': [
       'relative isolate flex flex-col overflow-hidden rounded-[18px] p-[14px] pb-0',

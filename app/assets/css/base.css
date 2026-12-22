@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+:root {
+  --nav-h: 0px;
+}
+
 html,
 body {
   margin: 0;

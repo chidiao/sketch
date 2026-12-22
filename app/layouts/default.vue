@@ -10,16 +10,14 @@ const isCase = computed(() => {
   if (seg[0] === 'demos') return true
   return sites.some((s) => s.slug === seg[0])
 })
+
 </script>
 
 <template>
-  <div>
+  <div class="[--nav-h:56px]">
     <AppSiteNav />
     <AppCaseShell :is-case="isCase" />
 
-    <!-- nav 占位 -->
-    <div :class="isCase ? '' : 'pt-14'">
-      <slot />
-    </div>
+    <slot />
   </div>
 </template>

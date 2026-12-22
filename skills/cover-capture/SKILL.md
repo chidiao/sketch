@@ -50,6 +50,8 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 | `--debug-port` | 9224 | CDP 端口；连续批量生成时换开避免冲突 |
 | `--video-time` | 无 | 精确帧：暂停视频并 seek 到指定秒（见下节） |
 
+**注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会立刻判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。遇到这类 demo 一律把 `--wait` 调大（图墙用 8000），或者截完目视确认画面不是骨架屏。
+
 脚本做的事：
 1. 启动系统 Chrome（`--headless=new --window-size=1440,900 --remote-debugging-port=<debug-port>`）
 2. CDP 连上后 `Emulation.setDeviceMetricsOverride` 固定 1440×900，导航到 `http://localhost:<port>/full/<rel>`

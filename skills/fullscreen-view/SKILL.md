@@ -15,10 +15,10 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 ## 实现（4 处配合）
 
 1. `app/app.vue`：按 `route.path.startsWith('/full/')` 选 `<NuxtLayout :name="...">`，URL 是唯一真相来源。
-2. `app/layouts/default.vue`：**只做编排**，三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、给普通页面补 nav 占位（`<div :class="isCase ? '' : 'pt-14'"><slot /></div>`，普通页面统一从 nav 下方开始；案例页是有意让 `h-screen` 舞台铺满视口、nav 悬浮其上，页面自己不要再写 `pt-14` 之类的补偿）。nav 与案例外壳的样式、交互各自住在 `app/components/app/`，layout 不再内联 header 结构：
+2. `app/layouts/default.vue`：**只做编排**——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、`<slot />`，根 div 上挂 `[--nav-h:56px]` 声明「本布局有导航，占 56px」。**layout 不再决定占位与页面高度**，那是页面自己的事（见「页面级导航占位」）。nav 与案例外壳的样式、交互各自住在 `app/components/app/`，layout 不再内联 header 结构：
    - **`app/components/app/SiteNav.vue`**：全站 nav（半透明毛玻璃 `bg-[#0b0c0e]/55 + backdrop-blur-xl + backdrop-saturate-150`，**小屏折叠成 `Menu`/`X` 按钮 + 下拉面板，桌面 `hidden md:flex` 横向展开**）。下拉面板**不要自己再铺一层不透明底色**：它就在 `<header>` 内部，header 高度随面板增长，天然继承同一层毛玻璃；只需 `border-t` 与 inset 高光分隔。面板用 `grid-rows-[0fr] → [1fr]` + `overflow-hidden` 做真实高度过渡，图标用 `<Transition>` 交叉旋转淡入淡出（详见 `icons`）。导航 Skills 项直接指向根入口 `/skills/skill`（配 `match: '/skills'`，保证任意文档页都高亮），`/skills` 也重定向到它。锚点高亮的 scroll spy 也在这个组件里（见「锚点高亮」）。
    - **`app/components/app/CaseShell.vue`**：案例页外壳，**只剩一个全屏入口**：图标按钮 `Fullscreen`（`stroke-width:2.4`, `h-9 w-9 rounded-[10px]` 圆角矩形），不要返回链接；`title` / `aria-label` 提供文字说明。外壳有 idle 自动显隐：`chromeVisible` 初始 `false`，`pointermove`/`pointerdown`/`keydown` 触发显现，静止 3s 后 `opacity-0 + pointer-events-none` 淡出；切路由时重置隐藏并短暂（600ms）抑制指针事件，避免刚进案例页就闪出按钮。`isCase` 由 layout 按路径段推导成布尔（`/demos/*` 或 `/<站点>/<案例>`）后以 prop 传入。
-3. `app/layouts/full.vue`：只有 `<slot />`，没有任何外壳元素。
+3. `app/layouts/full.vue`：只有 `<slot />`，没有任何外壳元素，也不设 `--nav-h`（继承全局 `0px`），所以全屏视图没有导航、页面不留顶部空档。
 4. `nuxt.config.ts` 的 `pages:extend` hook：给每个案例页 push 一条 `/full<原 path>` 的**路由记录**，`...p` 复用同一个 `file`，只改 `path` / `name` / `meta.layout`。
 
 ```ts
@@ -37,6 +37,27 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 过滤规则：至少两级路径、排除 `/skills/**` 文档、`/full/**` 自身和 `/components/**` 组件展示页。因此首页、站点列表页、文档页、组件展示页没有全屏版；以后新增案例页会**自动**获得 `/full` 版，不用改配置。
 
 组件展示页是**内容页**（标题 + 说明 + 预览区 + Props，见 `component-layout`），不是纯舞台：`/full` 版会去掉 nav 却留一堆文档内容，没有投屏/截图价值，所以明确排除。它的封面链路也还没落地（见 `cover-capture`）。
+
+### 页面级导航占位
+
+**占位和页面高度都由页面自己定义**，layout 不再插手。两个 UnoCSS 工具类（`uno.config.ts` 的 shortcuts）：
+
+| 工具类 | 展开 | 含义 |
+|---|---|---|
+| `pt-nav` | `padding-top: var(--nav-h)` | 给导航让位，可与 `min-h-screen` 等高度类叠用 |
+| `min-h-nav` | `min-height: calc(100vh - var(--nav-h))` | 内容区至少占满「视口 − nav」 |
+
+- `--nav-h` 是全局 CSS 变量：`base.css` 里 `:root { --nav-h: 0px }`（默认=没有导航=不占位），`layouts/default.vue` 的根 div 覆盖成 `56px`（**谁有 nav 谁设置**），`layouts/full.vue` 不设 → 继承 0。
+- 因此**同一个页面类名在两种视图下自动正确**，页面代码不需要判断自己在哪个视图：默认视图 `min-h-screen pt-nav` = 上留 56px、内容 ≥ `100vh - 56px`；`/full` 视图同串类名 = 上留 0、内容 ≥ `100vh`。
+- 页面**不写 `pt-nav` 就是不占位**（案例页铺满视口、nav 悬浮其上）；写 `pt-nav` 才让位。
+- 页面根容器统一 `min-h-screen`（不用 `h-screen`）：将来出现更高的 demo 时页面自然变长而不是被截断。
+- **占位写在页面根容器上，nav 区域与页面背景才连贯**：padding 区属于页面根的盒子、背景照常画满，nav 的毛玻璃压在页面自己的背景上，中间不会出现 body 背景与页面背景的断层。
+- 内容区用 `min-h-nav` 而不是 `h-full`：父级只有 `min-height` 时百分比高度不解析，`h-full` 会塌成 auto。
+- grid 的 `fr` 行要让图片脱离文档流（图片 `absolute inset-0`），否则行的最大内容高度由图片的固有比例撑开，容器会长过视口、冒出滚动条。
+
+### 为什么不用运行时状态 / definePageMeta
+
+曾试过用 `useState` 把「要不要占位」从页面传给 layout：布局模板先于页面 setup 求值，SSR 输出「不占位」而客户端算出「占位」，hydration class mismatch 且 Vue 不修正 DOM。`definePageMeta` 同样不合适——它填的是路由 meta，layout 要靠 `route.meta` 反查，而布局容器高度是**渲染期**决定的，改成 meta 仍绕不开「谁决定容器高度」。现在的做法把决定权彻底交给页面类名与 CSS 变量，没有跨组件传值，也就没有时序问题。
 
 ## 加新案例的约定
 
@@ -76,7 +97,7 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 | 复制一份页面文件做全屏版 | 两份代码必然不同步 | `pages:extend` 复制路由记录、复用 `file` |
 | `pages:extend` 里遍历时直接 push | 会把新生成的 `/full/**` 再复制成 `/full/full/**` | 先 `filter` 出原始列表再 push |
 | 封面里出现 nav | 截的是默认路由 | 用 `/full` 前缀，或脚本默认路径 |
-| `/gamehub` 的「返回首页」被 nav 盖住 | nav `fixed` 不占位，页面只写了 `pt-10`（40px < 56px） | 占位由 layout 统一 `pt-14`，不在各页面补 padding；文档页原有的 `pt-14` 已移除 |
+| `/gamehub` 的「返回首页」被 nav 盖住 | nav `fixed` 不占位，页面自己写的 padding 不够 | 页面根容器加 `pt-nav`（= `--nav-h`），不用手写像素 |
 | 小屏下拉面板看起来不是毛玻璃 | 面板自己写了 `bg-[#0b0c0e]/95` 盖住 header 的玻璃 | 面板放在 `<header>` 内且不设底色，继承同一层 `bg-.../55 + backdrop-blur-xl` |
 | 折叠「没有过渡动画」 | 只有 `v-if` 切换；或用 `max-h` 猜值，动画开头就跳到满高 | `grid-rows-[0fr] → [1fr]` + 内层 `overflow-hidden` + `transition-all`；图标用 `<Transition>`（不用 `mode="out-in"`） |
 | 组件展示页也冒出 `/full` 版 | 「≥2 级路径」把它算成案例 | 过滤里排除 `seg[0] === "components"`；组件页不带外壳全屏需求 |
@@ -84,6 +105,10 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 | 最后一组锚点滚不到顶部 | 文档高度不够，滚到底标题还在视口中间 | `<main>` 留 `pb-[45vh]` 滚动余量（改卡片数量后要重算） |
 | 锚点链接点了不高亮 | `isActive` 对 hash 项直接返回 `false`，锚点被当普通路由匹配 | 按滚动位置做 scroll spy，锚点项跟随 `activeSection` 高亮（见「锚点高亮」） |
 | 平滑滚动时高亮沿途乱跳 | 滚动事件在动画途中持续改写 `activeSection` | `route.hash` 变化时 `lockSection()` 锁 1200ms，锁定期内忽略滚动事件 |
+| 页面申请占位后 SSR 与客户端不一致 | 用运行时状态（`useState` 等）传标记，布局模板先于页面 setup 求值 | 占位改为页面类名 + CSS 变量，无跨组件传值 |
+| 占位页多出 56px 滚动条 | 页面根写了 `h-screen`，而内容盒已是 `100vh - 56px` | 页面根写 `min-h-screen` + 内容区 `min-h-nav` |
+| nav 区与页面背景之间有断层 | 占位做在 layout 容器上，padding 区露出 body 背景 | 占位做在页面根容器上，padding 区由页面背景覆盖 |
+| 图墙长过视口、底部多出滚动条 | grid 的 `fr` 行被图片固有比例撑开 | 图片改 `absolute inset-0` 脱离文档流，行高只由 `min-h-nav` 决定 |
 
 ## 验收
 

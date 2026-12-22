@@ -14,7 +14,7 @@ const customColors = [
 </script>
 
 <template>
-  <main class="mx-auto max-w-[900px] px-6 pb-24 pt-10">
+  <main class="mx-auto max-w-[900px] px-6 pb-24 pt-nav">
     <header class="border-b border-white/10 pb-8">
       <h1 class="m-0 text-[28px] font-bold tracking-wide">光泽泡泡</h1>
       <p class="mt-3 max-w-[600px] text-[13px] leading-[1.9] text-white/50">
