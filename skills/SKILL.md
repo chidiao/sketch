@@ -32,7 +32,7 @@ Sketch 把欣赏的界面拆开，再亲手搭一遍；既收复刻代码，也�
 ```
 app/
 ├── app.vue                 # 按 /full 前缀选 layout
-├── layouts/                # default.vue（毛玻璃 nav + 案例外壳）、full.vue（纯舞台）
+├── layouts/                # default.vue（只做编排：nav + 案例外壳 + 页面区）、full.vue（纯舞台）
 ├── pages/                  # index、gamehub/*、demos/*、components/*、skills/*
 ├── components/             # app/ common/ gamehub/ demos/（见 component-layout）
 ├── data/                   # sites.js（站点→案例）、demos.js（自有案例）、components.js（组件条目）

@@ -55,7 +55,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 2. CDP 连上后 `Emulation.setDeviceMetricsOverride` 固定 1440×900，导航到 `http://localhost:<port>/full/<rel>`
 3. 轮询等 `readyState`、非 lazy 图片、视频 `readyState>=2`（最多 12s），再等 `--wait` 让动画进入有内容的一帧
 4. `Page.captureScreenshot` 存临时 PNG → `npx -y sharp-cli ... resize 800 500 -f webp -q 80` → 对应 webp 路径
-5. 关 Chrome（Windows 用 `taskkill /T`）、删临时 PNG 与 profile
+5. 关 Chrome（Windows 用 `taskkill /T`）、删临时 PNG 与 profile（`.cover-*.png`、`.cover-chrome-*`、`.tmp-*` 已在 `.gitignore`）
 
 **为什么必须 CDP**：localhost 页面带 Nuxt dev 的 HMR 长连接，`chrome --screenshot` 直接截会卡住不退出；CDP 截完主动关闭进程即可。也不要用 `file://` 静态快照，Canvas / 视频类案例需要真实执行 JS 才有画面。
 

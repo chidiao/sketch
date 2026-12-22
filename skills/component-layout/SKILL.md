@@ -11,7 +11,9 @@ description: sketch 项目 app/components 的目录分层与组件分类约定�
 app/components/
 ├── app/                项目自身调用（依赖 Sketch 数据/品牌，不作展示案例）
 │   ├── CaseCard.vue
-│   └── GitHubMark.vue
+│   ├── CaseShell.vue
+│   ├── GitHubMark.vue
+│   └── SiteNav.vue
 ├── common/             通用可复用 / 展示型组件（新增「组件」分类的落位）
 │   └── bubble/         多文件组件各占一个目录
 │       ├── index.vue
@@ -46,7 +48,9 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | 文件 | 模板里写 |
 |---|---|
 | `app/components/app/CaseCard.vue` | `<AppCaseCard />` |
+| `app/components/app/CaseShell.vue` | `<AppCaseShell />` |
 | `app/components/app/GitHubMark.vue` | `<AppGitHubMark />` |
+| `app/components/app/SiteNav.vue` | `<AppSiteNav />` |
 | `app/components/common/bubble/index.vue` | `<CommonBubble />` |
 | `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
 | `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
@@ -60,7 +64,9 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 - 组件卡的**截图封面链路尚未落地**：`app/data/components.js` 里 `cover` 暂用文字 `'Bubble'`，由 `AppCaseCard` 渲染成渐变文字封面；`cover` 支持图片路径 / 文字 / 空三态（见 `home-card` / `cover-capture`）。
 - `app/` 下的组件是站点外壳的一部分，不算案例内容。
 
-案例页仍只负责引用组件 + `useHead`，外壳由 `layouts/default.vue` 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
+案例页仍只负责引用组件 + `useHead`，外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
+
+**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、给普通页面补 `pt-14` 占位。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构。
 
 ## 首个展示型组件：Bubble
 

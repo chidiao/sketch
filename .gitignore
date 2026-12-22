@@ -18,6 +18,9 @@ logs
 .DS_Store
 .fleet
 .idea
+Thumbs.db
+ehthumbs.db
+desktop.ini
 
 # Local env files
 .env
@@ -27,3 +30,8 @@ logs
 # WorkBuddy local data / scratch
 .workbuddy/
 *.miora
+
+# Capture / script artifacts (MCode)
+.cover-*.png
+.cover-chrome-*
+.tmp-*

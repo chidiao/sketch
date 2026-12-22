@@ -9,13 +9,15 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 
 | URL | 布局 | 用途 |
 |---|---|---|
-| `/demos/code-rain`、`/gamehub/compat` | `app/layouts/default.vue` | 正常浏览：nav + 返回按钮 + 全屏入口 |
+| `/demos/code-rain`、`/gamehub/compat` | `app/layouts/default.vue` | 正常浏览：nav + 全屏入口 |
 | `/full/demos/code-rain`、`/full/gamehub/compat` | `app/layouts/full.vue` | 投屏展示、封面截图：只有案例本身 |
 
 ## 实现（4 处配合）
 
 1. `app/app.vue`：按 `route.path.startsWith('/full/')` 选 `<NuxtLayout :name="...">`，URL 是唯一真相来源。
-2. `app/layouts/default.vue`：全站 nav（半透明毛玻璃 `bg-[#0b0c0e]/55 + backdrop-blur-xl + backdrop-saturate-150`，**小屏折叠成 `Menu`/`X` 按钮 + 下拉面板，桌面 `hidden md:flex` 横向展开**）。下拉面板**不要自己再铺一层不透明底色**：它就在 `<header>` 内部，header 高度随面板增长，天然继承同一层毛玻璃；只需 `border-t` 与 inset 高光分隔。面板用 `grid-rows-[0fr] → [1fr]` + `overflow-hidden` 做真实高度过渡，图标用 `<Transition>` 交叉旋转淡入淡出（详见 `icons`）。导航 Skills 项直接指向根入口 `/skills/skill`（配 `match: '/skills'`，保证任意文档页都高亮），`/skills` 也重定向到它。**案例页外壳**按路径段推导成布尔 `isCase`：`/demos/*` 或 `/<站点>/<案例>`。案例外壳**只剩一个全屏入口**：图标按钮 `Fullscreen`（`stroke-width:2.4`, `h-9 w-9 rounded-[10px]` 圆角矩形），不要返回链接；`title` / `aria-label` 提供文字说明。外壳有 idle 自动显隐：`chromeVisible` 初始 `false`，`pointermove`/`pointerdown`/`keydown` 触发显现，静止 3s 后 `opacity-0 + pointer-events-none` 淡出；切路由时重置隐藏并短暂（600ms）抑制指针事件，避免刚进案例页就闪出按钮。**nav 的 56px 占位也在这一层解决**：`<div :class="isCase ? '' : 'pt-14'"><slot /></div>`，普通页面（首页、站点页、文档页）统一从 nav 下方开始；案例页是有意让 `h-screen` 舞台铺满视口、nav 悬浮其上。页面自己不要再写 `pt-14` 之类的补偿。
+2. `app/layouts/default.vue`：**只做编排**，三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、给普通页面补 nav 占位（`<div :class="isCase ? '' : 'pt-14'"><slot /></div>`，普通页面统一从 nav 下方开始；案例页是有意让 `h-screen` 舞台铺满视口、nav 悬浮其上，页面自己不要再写 `pt-14` 之类的补偿）。nav 与案例外壳的样式、交互各自住在 `app/components/app/`，layout 不再内联 header 结构：
+   - **`app/components/app/SiteNav.vue`**：全站 nav（半透明毛玻璃 `bg-[#0b0c0e]/55 + backdrop-blur-xl + backdrop-saturate-150`，**小屏折叠成 `Menu`/`X` 按钮 + 下拉面板，桌面 `hidden md:flex` 横向展开**）。下拉面板**不要自己再铺一层不透明底色**：它就在 `<header>` 内部，header 高度随面板增长，天然继承同一层毛玻璃；只需 `border-t` 与 inset 高光分隔。面板用 `grid-rows-[0fr] → [1fr]` + `overflow-hidden` 做真实高度过渡，图标用 `<Transition>` 交叉旋转淡入淡出（详见 `icons`）。导航 Skills 项直接指向根入口 `/skills/skill`（配 `match: '/skills'`，保证任意文档页都高亮），`/skills` 也重定向到它。锚点高亮的 scroll spy 也在这个组件里（见「锚点高亮」）。
+   - **`app/components/app/CaseShell.vue`**：案例页外壳，**只剩一个全屏入口**：图标按钮 `Fullscreen`（`stroke-width:2.4`, `h-9 w-9 rounded-[10px]` 圆角矩形），不要返回链接；`title` / `aria-label` 提供文字说明。外壳有 idle 自动显隐：`chromeVisible` 初始 `false`，`pointermove`/`pointerdown`/`keydown` 触发显现，静止 3s 后 `opacity-0 + pointer-events-none` 淡出；切路由时重置隐藏并短暂（600ms）抑制指针事件，避免刚进案例页就闪出按钮。`isCase` 由 layout 按路径段推导成布尔（`/demos/*` 或 `/<站点>/<案例>`）后以 prop 传入。
 3. `app/layouts/full.vue`：只有 `<slot />`，没有任何外壳元素。
 4. `nuxt.config.ts` 的 `pages:extend` hook：给每个案例页 push 一条 `/full<原 path>` 的**路由记录**，`...p` 复用同一个 `file`，只改 `path` / `name` / `meta.layout`。
 
@@ -54,7 +56,7 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 
 ### 锚点高亮：滚动跟随 + 点击锁定
 
-「案例 / 随笔 / 组件」是首页三个分区的锚点，高亮跟着滚动位置走（scroll spy），不靠 URL 路由匹配。实现在 `app/layouts/default.vue`：
+「案例 / 随笔 / 组件」是首页三个分区的锚点，高亮跟着滚动位置走（scroll spy），不靠 URL 路由匹配。实现在 `app/components/app/SiteNav.vue`：
 
 - `activeSection` 存当前分区 id，`SECTION_IDS = ['cases', 'demos', 'components']` 与首页 section 的 `id` 对应。
 - 滚动时用 `requestAnimationFrame` 节流算一次：分区元素 `getBoundingClientRect().top <= 120` 视为进入视口，取最后一个命中的分区；一个都没命中说明还在 hero 区。

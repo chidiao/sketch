@@ -32,7 +32,7 @@ description: sketch 项目案例页的舞台规范：不放标题与说明、只
 
 - 页面文件 `app/pages/...` 只放组件 + `useHead`（见 `fullscreen-view`），组件内部自己负责满屏居中。
 - 复刻时如果原站靠标题/导航栏把主体推到下方，**去掉那些元素后要重新居中**（`HeroPanel` 就是把原站 `padding-top:196px` 改成 flex 居中）。
-- 外壳（现在只有一个图标化的全屏入口）由 `layouts/default.vue` 绝对定位，属于展示层，不算案例内容：进入案例页时隐藏、鼠标移动显现、静止 3s 淡出，也不会进入 `/full` 截图（详见 `fullscreen-view`）。
+- 外壳（现在只有一个图标化的全屏入口）由 `app/components/app/CaseShell.vue` 绝对定位，属于展示层，不算案例内容：进入案例页时隐藏、鼠标移动显现、静止 3s 淡出，也不会进入 `/full` 截图（详见 `fullscreen-view`）。
 
 ## 验收
 
