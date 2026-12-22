@@ -3,5 +3,5 @@ useHead({ title: '首屏动态背景 · 盖世游戏 · Sketch' })
 </script>
 
 <template>
-  <HeroPanel />
+  <GamehubHeroPanel />
 </template>

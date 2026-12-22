@@ -13,11 +13,14 @@ const { data: skills } = await useAsyncData('skills-nav', () =>
   queryCollection('skills').all(),
 )
 
+const ROOT = '/skills/skill'
+const docs = computed(() => [...(skills.value ?? [])].sort((a, b) => (a.path === ROOT ? -1 : b.path === ROOT ? 1 : 0)))
+
 if (!doc.value) {
   throw createError({ statusCode: 404, statusMessage: 'Skill 不存在' })
 }
 
-useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
+useHead({ title: `${path === ROOT ? '规范总览' : doc.value.name || doc.value.title} · Skills · Sketch` })
 </script>
 
 <template>
@@ -26,7 +29,7 @@ useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
       <div class="mb-4 px-3 text-[11px] font-semibold tracking-[.14em] text-white/35">SKILLS</div>
       <nav class="flex flex-col gap-1">
         <NuxtLink
-          v-for="item in skills"
+          v-for="item in docs"
           :key="item.path"
           :to="item.path"
           class="group rounded-[10px] px-3 py-[10px] transition-colors"
@@ -35,7 +38,10 @@ useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
           <div
             class="text-[13px] font-semibold transition-colors"
             :class="item.path === path ? 'text-[#d2ff30]' : 'text-white/70 group-hover:text-white'"
-          >{{ item.name || item.title }}</div>
+          >
+            {{ item.name || item.title }}
+            <span v-if="item.path === ROOT" class="ml-1.5 whitespace-nowrap rounded-[4px] border border-[#d2ff30]/30 px-1 py-[1px] text-[9px] font-medium tracking-[.08em] text-[#d2ff30]/80">START</span>
+          </div>
           <div class="mt-1 truncate text-[11px] text-white/40">{{ item.description }}</div>
         </NuxtLink>
       </nav>
@@ -44,7 +50,7 @@ useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
     <main class="min-w-0 flex-1 px-6 py-10 md:px-10">
       <div class="mx-auto max-w-[860px]">
         <!-- 小屏目录 -->
-        <div v-if="skills?.length" class="mb-7 md:hidden">
+        <div v-if="docs.length" class="mb-7 md:hidden">
           <button
             type="button"
             class="inline-flex items-center gap-2 rounded-[10px] border border-white/14 bg-white/5 px-3 py-2 text-[12px] text-white/75 transition-colors hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
@@ -72,7 +78,7 @@ useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
               </Transition>
             </span>
             目录
-            <span class="text-white/35">{{ skills.length }}</span>
+            <span class="text-white/35">{{ docs.length }}</span>
             <ChevronDown :size="13" :stroke-width="1.8" class="transition-transform duration-300" :class="docsOpen ? 'rotate-180' : ''" />
           </button>
           <div
@@ -83,14 +89,17 @@ useHead({ title: `${doc.value.name || doc.value.title} · Skills · Sketch` })
             <div class="overflow-hidden">
               <nav class="mt-2 flex flex-col gap-1 rounded-[14px] border border-white/10 bg-[#0b0c0e]/55 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,.05)] backdrop-blur-xl backdrop-saturate-150">
                 <NuxtLink
-                  v-for="item in skills"
+                  v-for="item in docs"
                   :key="item.path"
                   :to="item.path"
                   class="rounded-[10px] px-3 py-[10px] transition-colors"
                   :class="item.path === path ? 'bg-white/7' : 'hover:bg-white/4'"
                   @click="docsOpen = false"
                 >
-                  <div class="text-[13px] font-semibold" :class="item.path === path ? 'text-[#d2ff30]' : 'text-white/70'">{{ item.name || item.title }}</div>
+                  <div class="text-[13px] font-semibold" :class="item.path === path ? 'text-[#d2ff30]' : 'text-white/70'">
+                    {{ item.name || item.title }}
+                    <span v-if="item.path === ROOT" class="ml-1.5 whitespace-nowrap rounded-[4px] border border-[#d2ff30]/30 px-1 py-[1px] text-[9px] font-medium tracking-[.08em] text-[#d2ff30]/80">START</span>
+                  </div>
                   <div class="mt-1 truncate text-[11px] text-white/40">{{ item.description }}</div>
                 </NuxtLink>
               </nav>

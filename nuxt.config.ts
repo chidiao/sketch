@@ -21,7 +21,7 @@ export default defineNuxtConfig({
     "pages:extend"(pages) {
       const cases = pages.filter((p) => {
         const seg = (p.path || "").split("/").filter(Boolean);
-        return seg.length >= 2 && seg[0] !== "skills" && seg[0] !== "full";
+        return seg.length >= 2 && seg[0] !== "skills" && seg[0] !== "full" && seg[0] !== "components";
       });
       for (const p of cases) {
         pages.push({

@@ -15,7 +15,7 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 ## 实现（4 处配合）
 
 1. `app/app.vue`：按 `route.path.startsWith('/full/')` 选 `<NuxtLayout :name="...">`，URL 是唯一真相来源。
-2. `app/layouts/default.vue`：全站 nav（半透明毛玻璃 `bg-[#0b0c0e]/55 + backdrop-blur-xl + backdrop-saturate-150`，**小屏折叠成 `Menu`/`X` 按钮 + 下拉面板，桌面 `hidden md:flex` 横向展开**）。下拉面板**不要自己再铺一层不透明底色**：它就在 `<header>` 内部，header 高度随面板增长，天然继承同一层毛玻璃；只需 `border-t` 与 inset 高光分隔。面板用 `grid-rows-[0fr] → [1fr]` + `overflow-hidden` 做真实高度过渡，图标用 `<Transition>` 交叉旋转淡入淡出（详见 `icons`）。**案例页外壳**按路径段推导成布尔 `isCase`：`/demos/*` 或 `/<站点>/<案例>`。案例外壳**只剩一个全屏入口**：图标按钮 `Fullscreen`（`stroke-width:2.4`, `h-9 w-9 rounded-[10px]` 圆角矩形），不要返回链接；`title` / `aria-label` 提供文字说明。外壳有 idle 自动显隐：`chromeVisible` 初始 `false`，`pointermove`/`pointerdown`/`keydown` 触发显现，静止 3s 后 `opacity-0 + pointer-events-none` 淡出；切路由时重置隐藏并短暂（600ms）抑制指针事件，避免刚进案例页就闪出按钮。**nav 的 56px 占位也在这一层解决**：`<div :class="isCase ? '' : 'pt-14'"><slot /></div>`，普通页面（首页、站点页、文档页）统一从 nav 下方开始；案例页是有意让 `h-screen` 舞台铺满视口、nav 悬浮其上。页面自己不要再写 `pt-14` 之类的补偿。
+2. `app/layouts/default.vue`：全站 nav（半透明毛玻璃 `bg-[#0b0c0e]/55 + backdrop-blur-xl + backdrop-saturate-150`，**小屏折叠成 `Menu`/`X` 按钮 + 下拉面板，桌面 `hidden md:flex` 横向展开**）。下拉面板**不要自己再铺一层不透明底色**：它就在 `<header>` 内部，header 高度随面板增长，天然继承同一层毛玻璃；只需 `border-t` 与 inset 高光分隔。面板用 `grid-rows-[0fr] → [1fr]` + `overflow-hidden` 做真实高度过渡，图标用 `<Transition>` 交叉旋转淡入淡出（详见 `icons`）。导航 Skills 项直接指向根入口 `/skills/skill`（配 `match: '/skills'`，保证任意文档页都高亮），`/skills` 也重定向到它。**案例页外壳**按路径段推导成布尔 `isCase`：`/demos/*` 或 `/<站点>/<案例>`。案例外壳**只剩一个全屏入口**：图标按钮 `Fullscreen`（`stroke-width:2.4`, `h-9 w-9 rounded-[10px]` 圆角矩形），不要返回链接；`title` / `aria-label` 提供文字说明。外壳有 idle 自动显隐：`chromeVisible` 初始 `false`，`pointermove`/`pointerdown`/`keydown` 触发显现，静止 3s 后 `opacity-0 + pointer-events-none` 淡出；切路由时重置隐藏并短暂（600ms）抑制指针事件，避免刚进案例页就闪出按钮。**nav 的 56px 占位也在这一层解决**：`<div :class="isCase ? '' : 'pt-14'"><slot /></div>`，普通页面（首页、站点页、文档页）统一从 nav 下方开始；案例页是有意让 `h-screen` 舞台铺满视口、nav 悬浮其上。页面自己不要再写 `pt-14` 之类的补偿。
 3. `app/layouts/full.vue`：只有 `<slot />`，没有任何外壳元素。
 4. `nuxt.config.ts` 的 `pages:extend` hook：给每个案例页 push 一条 `/full<原 path>` 的**路由记录**，`...p` 复用同一个 `file`，只改 `path` / `name` / `meta.layout`。
 
@@ -23,7 +23,7 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 "pages:extend"(pages) {
   const cases = pages.filter((p) => {
     const seg = (p.path || "").split("/").filter(Boolean);
-    return seg.length >= 2 && seg[0] !== "skills" && seg[0] !== "full";
+    return seg.length >= 2 && seg[0] !== "skills" && seg[0] !== "full" && seg[0] !== "components";
   });
   for (const p of cases) {
     pages.push({ ...p, path: `/full${p.path}`, name: p.name ? `full-${p.name}` : undefined,
@@ -32,7 +32,9 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 }
 ```
 
-过滤规则：至少两级路径、排除 `/skills/**` 文档和 `/full/**` 自身。因此首页、站点列表页、文档页没有全屏版；以后新增案例页会**自动**获得 `/full` 版，不用改配置。
+过滤规则：至少两级路径、排除 `/skills/**` 文档、`/full/**` 自身和 `/components/**` 组件展示页。因此首页、站点列表页、文档页、组件展示页没有全屏版；以后新增案例页会**自动**获得 `/full` 版，不用改配置。
+
+组件展示页是**内容页**（标题 + 说明 + 预览区 + Props，见 `component-layout`），不是纯舞台：`/full` 版会去掉 nav 却留一堆文档内容，没有投屏/截图价值，所以明确排除。它的封面链路也还没落地（见 `cover-capture`）。
 
 ## 加新案例的约定
 
@@ -40,6 +42,25 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 - 全屏版不做任何「退出全屏」按钮：截图要绝对干净，返回用浏览器后退；默认版也不放返回链接（导航已有「首页」）。
 - 外壳是展示层，允许随鼠标 idle 淡出；`/full` 视图完全没有外壳元素，所以不影响封面截图。
 - nav 是 `fixed` 不占文档流，所以两种视图的案例舞台几何尺寸一致，全屏版封面能直接代表实际效果。
+
+## 导航锚点平滑滚动
+
+导航的「案例 / 随笔 / 组件」三项不是独立页面，而是首页三组卡片的锚点：`to: '/#cases'` / `'/#demos'` / `'/#components'`。
+
+- `app/router.options.ts` 的 `scrollBehavior(to, from, savedPosition)`：有 `to.hash` 时返回 `{ el: to.hash, behavior: 'smooth', top: 72 }`（72px 避开 `fixed h-14` nav），无 hash 时优先 `savedPosition`、否则 `{ top: 0 }`。同页 hash 变化与跨页跳回首页都走这一条，CDP 采样 `scrollY` 能看到渐进序列（如 `0 → 92 → 787 → 1002 → …`），不是瞬间跳。
+- 首页 section 带 `id` + `scroll-mt-[72px]`；`<main>` 底部留 `pb-[45vh]`，否则最后一组滚到底仍停在视口中间（见 `home-card`）。
+- `isActive` 分三种判定：锚点项按当前命中的分区高亮（见下节），`/` 在首页顶部高亮，其余按 `item.match || item.to` 前缀匹配；`Skills` 用 `match: '/skills'` 指向 `/skills/skill` 总览。
+- 桌面与折叠面板共用同一份 nav 数据；小屏点击后 `menuOpen = false`，不影响滚动。
+
+### 锚点高亮：滚动跟随 + 点击锁定
+
+「案例 / 随笔 / 组件」是首页三个分区的锚点，高亮跟着滚动位置走（scroll spy），不靠 URL 路由匹配。实现在 `app/layouts/default.vue`：
+
+- `activeSection` 存当前分区 id，`SECTION_IDS = ['cases', 'demos', 'components']` 与首页 section 的 `id` 对应。
+- 滚动时用 `requestAnimationFrame` 节流算一次：分区元素 `getBoundingClientRect().top <= 120` 视为进入视口，取最后一个命中的分区；一个都没命中说明还在 hero 区。
+- `isActive`：锚点项在 `route.path === '/' && activeSection === id` 时高亮；「首页」项在 `route.path === '/' && !activeSection` 时高亮。两者互斥，滚进分区后「首页」自动熄灭。
+- 点击锚点是平滑滚动，途中会经过中间分区导致高亮乱跳。所以 `route.hash` 变化时调 `lockSection(id)`：立刻点亮目标并锁定 1200ms，锁定期内的滚动事件不改写 `activeSection`。
+- 离开首页（`route.path !== '/'`）时 `activeSection` 清空，锚点项不亮。
 
 ## 封面链路
 
@@ -56,6 +77,11 @@ description: sketch 项目的双视图约定：同一个案例默认带导航展
 | `/gamehub` 的「返回首页」被 nav 盖住 | nav `fixed` 不占位，页面只写了 `pt-10`（40px < 56px） | 占位由 layout 统一 `pt-14`，不在各页面补 padding；文档页原有的 `pt-14` 已移除 |
 | 小屏下拉面板看起来不是毛玻璃 | 面板自己写了 `bg-[#0b0c0e]/95` 盖住 header 的玻璃 | 面板放在 `<header>` 内且不设底色，继承同一层 `bg-.../55 + backdrop-blur-xl` |
 | 折叠「没有过渡动画」 | 只有 `v-if` 切换；或用 `max-h` 猜值，动画开头就跳到满高 | `grid-rows-[0fr] → [1fr]` + 内层 `overflow-hidden` + `transition-all`；图标用 `<Transition>`（不用 `mode="out-in"`） |
+| 组件展示页也冒出 `/full` 版 | 「≥2 级路径」把它算成案例 | 过滤里排除 `seg[0] === "components"`；组件页不带外壳全屏需求 |
+| 点导航锚点是瞬间跳 / 跨页不滚 | 只靠 CSS `scroll-behavior` 或浏览器原生 hash，跨页首次加载不可靠 | 用 `router.options.ts` 的 `scrollBehavior` 显式 `behavior: 'smooth'` + `top: 72` |
+| 最后一组锚点滚不到顶部 | 文档高度不够，滚到底标题还在视口中间 | `<main>` 留 `pb-[45vh]` 滚动余量（改卡片数量后要重算） |
+| 锚点链接点了不高亮 | `isActive` 对 hash 项直接返回 `false`，锚点被当普通路由匹配 | 按滚动位置做 scroll spy，锚点项跟随 `activeSection` 高亮（见「锚点高亮」） |
+| 平滑滚动时高亮沿途乱跳 | 滚动事件在动画途中持续改写 `activeSection` | `route.hash` 变化时 `lockSection()` 锁 1200ms，锁定期内忽略滚动事件 |
 
 ## 验收
 

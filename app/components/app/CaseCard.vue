@@ -12,6 +12,12 @@ const tag = computed(() => (props.item.external ? 'a' : resolveComponent('NuxtLi
 const attrs = computed(() => (props.item.external
   ? { href: props.item.to, target: '_blank', rel: 'noopener noreferrer' }
   : { to: props.item.to || `/${props.item.slug}` }))
+const coverKind = computed(() => {
+  const c = props.item.cover
+  if (!c) return 'empty'
+  if (/^(?:\/|https?:\/\/)/.test(c) || /\.(webp|png|jpe?g|gif|svg|avif)(?:\?|$)/i.test(c)) return 'image'
+  return 'text'
+})
 </script>
 
 <template>
@@ -23,11 +29,22 @@ const attrs = computed(() => (props.item.external
     :aria-label="`查看 ${label}`"
   >
     <img
+      v-if="coverKind === 'image'"
       :src="item.cover"
       :alt="label"
       loading="lazy"
       class="z-1 block aspect-[8/5] w-full flex-none rounded-[11px] object-cover shadow-[0_8px_24px_rgba(0,0,0,.5)]"
     >
+    <div
+      v-else-if="coverKind === 'text'"
+      class="z-1 flex aspect-[8/5] w-full flex-none items-center justify-center overflow-hidden rounded-[11px] bg-[#0e0f16] px-6 shadow-[0_8px_24px_rgba(0,0,0,.5)] [background-image:radial-gradient(70%_62%_at_32%_30%,color-mix(in_oklab,var(--h)_26%,transparent),transparent_72%),radial-gradient(62%_56%_at_86%_92%,color-mix(in_oklab,var(--h2)_20%,transparent),transparent_72%)]"
+    >
+      <span class="bg-clip-text text-center text-[clamp(20px,2.6vw,28px)] font-semibold tracking-[.08em] text-transparent [-webkit-background-clip:text] [background-image:linear-gradient(100deg,#f4ffd0_0%,#d2ff30_52%,#7ee8c8_100%)]">{{ item.cover }}</span>
+    </div>
+    <div
+      v-else
+      class="z-1 block aspect-[8/5] w-full flex-none rounded-[11px] bg-[#0e0f16] shadow-[0_8px_24px_rgba(0,0,0,.5)] [background-image:radial-gradient(70%_62%_at_32%_30%,color-mix(in_oklab,var(--h)_20%,transparent),transparent_72%),radial-gradient(62%_56%_at_86%_92%,color-mix(in_oklab,var(--h2)_15%,transparent),transparent_72%)]"
+    />
     <div class="relative z-4 flex items-start gap-2 px-[5px] py-4">
       <b class="mt-[2px] flex-none font-mono text-[10px] font-semibold text-white/50">{{ String(index + 1).padStart(3, '0') }}</b>
       <div class="min-w-0 flex-1">

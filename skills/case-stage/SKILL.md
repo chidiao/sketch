@@ -17,12 +17,16 @@ description: sketch 项目案例页的舞台规范：不放标题与说明、只
 
 | 案例 | 根容器 | 居中方式 |
 |---|---|---|
-| `CompatPanel.vue` | `.vc` `height:100vh` | `display:grid; place-items:center`，内层 `.fit` 424×704 固定 |
-| `ReviewsPanel.vue` | `.reviews` `min-height:100vh` | `display:flex; flex-direction:column; justify-content:center`，`.rv-wrap` 两行跑马灯 |
-| `HeroPanel.vue` | `.hero` `min-height:100vh` | `display:flex; align-items:center; justify-content:center`，背景墙绝对定位铺满 |
-| `CodeRain.vue` | `h-screen w-full` | canvas `absolute inset-0` 铺满，本身就是满屏主体 |
+| `gamehub/CompatPanel.vue` | `.vc` `height:100vh` | `display:grid; place-items:center`，内层 `.fit` 424×704 固定 |
+| `gamehub/ReviewsPanel.vue` | `.reviews` `min-height:100vh` | `display:flex; flex-direction:column; justify-content:center`，`.rv-wrap` 两行跑马灯 |
+| `gamehub/HeroPanel.vue` | `.hero` `min-height:100vh` | `display:flex; align-items:center; justify-content:center`，背景墙绝对定位铺满 |
+| `demos/CodeRain.vue` | `h-screen w-full` | canvas `absolute inset-0` 铺满，本身就是满屏主体 |
+
+路径相对 `app/components/`，自动导入名带目录前缀（如 `<GamehubCompatPanel />`），见 `component-layout`。
 
 `ReviewsPanel` 的标题曾带 `margin-bottom:52px`，去掉标题后靠 `justify-content:center` 自然居中；不要改成 `padding` 补偿。
+
+**适用边界**：本规范只管 `gamehub/` 与 `demos/` 下的案例主体。`common/` 下的展示型组件（如 `Bubble`）是局部可复用件，不占满视口，不受本规范约束。
 
 ## 加新案例时
 

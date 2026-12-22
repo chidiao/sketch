@@ -1,0 +1,32 @@
+/* 泡泡舞台 */
+.bubble-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bubble-gap, 28px);
+  padding: 48px;
+  background: linear-gradient(135deg, #0f172a 0%, #020617 55%, #1e293b 100%);
+}
+
+/* 泡泡本体 */
+.bubble {
+  position: relative;
+  width: var(--bubble-size, 160px);
+  height: var(--bubble-size, 160px);
+  border-radius: 9999px;
+  box-shadow: inset 0 0 40px var(--bubble-color, #86b0ed);
+}
+
+/* 高光伪元素 */
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: 18%;
+  left: 18%;
+  width: calc(var(--bubble-size, 160px) * 0.1875);
+  height: calc(var(--bubble-size, 160px) * 0.0875);
+  border-radius: 50%;
+  background: rgba(191, 255, 255, 0.6);
+  transform: rotate(-45deg);
+}

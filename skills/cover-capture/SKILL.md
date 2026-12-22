@@ -90,7 +90,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 800
 | 命名 | 官网与站点同名；案例与路由末段同名；自有与 demo 的 `slug` 同名 |
 | 截图视口 | 1440 × 900（同为 8:5，缩放不裁切） |
 
-**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `CaseCard.vue` 的 aspect 类、`uno.config.ts` 的 shortcut、`capture.mjs` 的 resize 参数和本表。
+**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `app/components/app/CaseCard.vue` 的 aspect 类、`uno.config.ts` 的 shortcut、`capture.mjs` 的 resize 参数和本表。
 
 封面完整展示（`object-fit: cover` + 容器同比例，不裁切），两行信息条在封面下方的独立区域，不叠加在封面上（见 `home-card`）。
 
@@ -108,7 +108,16 @@ rm -f public/covers/<slug>.png
 
 - 复刻案例：`app/data/sites.js` 对应 `cases` 项加 `label` / `cover` / `hue`（卡片第一行由站点 `name` 提供，`label` 是第二行的案例名，不要加 `short`）。
 - 自有案例：`app/data/demos.js` 对应条目加 `label` / `short` / `cover`。
-- 首页 `index.vue` 的 `items` 自动把「官网卡 + 所有 cases + 所有 demos」拼成单一 grid，不需要改首页代码。
+- 组件卡：`app/data/components.js` 对应条目加 `label` / `short` / `cover` / `hue` / `to`。
+- 首页 `index.vue` 的 `items` 自动把「官网卡 + 所有 cases + 所有 demos + 所有 components」拼成单一 grid，不需要改首页代码。
+
+### 组件卡封面（暂用文字）
+
+组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不生成 `/full` 版（见 `fullscreen-view`），所以 `capture.mjs` 现有的「截 `/full/...` 纯净画面」链路对它不适用。
+
+`AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。目前 `components.js` 里 `cover: 'Bubble'`，渲染成 8:5 渐变文字封面（不是截图）；改回 `''` 是柔光占位块，换成 `'/covers/...'` 才是实拍封面（见 `home-card`）。
+
+将来要补组件卡截图封面时，需要先定第四类来源的截法（例如截展示页里的预览区元素，而非整屏），再扩展 `capture.mjs` 的参数推导与本节表格；规格仍是 800×500 WebP q80 < 100KB。
 
 ```js
 // app/data/sites.js 的 cases 里

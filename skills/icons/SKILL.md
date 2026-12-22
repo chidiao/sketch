@@ -29,7 +29,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 </template>
 ```
 
-- 图标不是 `app/components/` 下的自动导入组件，**必须显式 import**；数据里存图标时用 `<component :is="item.icon">`。
+- lucide 图标不是 `app/components/` 下的自动导入组件，**必须显式 import**；数据里存图标时用 `<component :is="item.icon">`。组件目录分层与前缀见 `component-layout`。
 - 尺寸约定：导航 14、按钮/链接 13、列表尾部箭头 17；`stroke-width` 统一 1.8（装饰性小图标 1.6）。**纯图标按钮例外**：折叠按钮 17/`2`、案例页全屏入口 15/`2.4`，都是 `h-9 w-9 rounded-[10px]` 圆角矩形，小尺寸细线看不清所以加粗。
 
 ## 折叠按钮（汉堡菜单 / disclosure button）
@@ -48,21 +48,21 @@ import { Home, Fullscreen } from '@lucide/vue'
 ## 明确禁止
 
 - 用字符/emoji 当图标：`←` `→` `↗` `⤢` `⇒` `»`。一律换成 `ArrowLeft` / `ArrowRight` / `ArrowUpRight` / `ExternalLink` / `Fullscreen` 等。
-- **唯一例外**：GitHub 品牌标用 `app/components/GitHubMark.vue`（lucide 不含品牌图标），内联官方路径、`fill="currentColor"`、`inheritAttrs: false`；除此之外不手写 SVG、不再引一套图标库。
+- **唯一例外**：GitHub 品牌标用 `app/components/app/GitHubMark.vue`（lucide 不含品牌图标），内联官方路径、`fill="currentColor"`、`inheritAttrs: false`；除此之外不手写 SVG、不再引一套图标库。
 - 在复刻组件里「顺手优化」原站图标为 lucide。
 
 ## 现状清单
 
 | 位置 | 图标 |
 |---|---|
-| `app/layouts/default.vue` | `Home` `BookOpen`（导航）、`GitHubMark`（导航末尾外链）、`Menu` `X`（小屏折叠）、`Fullscreen`（案例页全屏入口） |
-| `app/components/GitHubMark.vue` | GitHub 品牌标（唯一内联 SVG 例外） |
+| `app/layouts/default.vue` | `Home` `Layers` `PenLine` `Boxes` `BookOpen`（导航）、`GitHubMark`（导航末尾外链）、`Menu` `X`（小屏折叠）、`Fullscreen`（案例页全屏入口） |
+| `app/components/app/GitHubMark.vue` | GitHub 品牌标（唯一内联 SVG 例外） |
 | `app/pages/index.vue` | `Sparkles`（hero 标签） |
-| `app/components/CaseCard.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |
+| `app/components/app/CaseCard.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |
 | `app/pages/skills/[...slug].vue` | `Menu` `X` `ChevronDown`（小屏文档目录折叠按钮） |
 | `app/pages/gamehub/index.vue` | `ArrowUpRight`（访问原站按钮）、`MoveUpRight`（列表右侧圆形图标徽章）、`ArrowLeft`（仅站点不存在时的兜底页） |
 
-导航末尾是 GitHub 仓库外链（`https://github.com/chidiao/sketch`）：桌面**只显示品牌图标**（`title` / `aria-label` 补名称），小屏折叠面板里与「首页」「Skills」**完全一致**（图标 + 文字 + 同一套样式）。`nav` 数组用 `external: true` 标记，配 `tag` / `attrs` 在 `<a target="_blank">` 与 `NuxtLink` 间切换。
+导航共 6 项：首页 / 案例 / 随笔 / 组件 / Skills / GitHub。中间三项是**首页分区锚点** `to: '/#cases'` / `'/#demos'` / `'/#components'`（图标 `Layers` / `PenLine` / `Boxes`），点击平滑滚动，见 `fullscreen-view`；`isActive` 对含 `#` 的项返回 `false`，不做路由高亮，`:key` 用 `label` 不用 `to`。末尾是 GitHub 仓库外链（`https://github.com/chidiao/sketch`）：桌面**只显示品牌图标**（`title` / `aria-label` 补名称），小屏折叠面板里与其余项**完全一致**（图标 + 文字 + 同一套样式）。`nav` 数组用 `external: true` 标记，配 `tag` / `attrs` 在 `<a target="_blank">` 与 `NuxtLink` 间切换，桌面与折叠面板共用这一份数据。
 
 站点页不设「返回首页」链接：导航里的「首页」已经承担这个入口。列表尾部图标用 `h-8 w-8 rounded-full border` 徽章包一层，hover 时边框转品牌绿（`group-hover:border-[#d2ff30]/45`）。
 

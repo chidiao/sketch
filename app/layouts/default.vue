@@ -1,14 +1,17 @@
 <script setup>
 // 默认布局
 import { resolveComponent } from 'vue'
-import { BookOpen, Fullscreen, Home, Menu, X } from '@lucide/vue'
-import GitHubMark from '~/components/GitHubMark.vue'
+import { BookOpen, Boxes, Fullscreen, Home, Layers, Menu, PenLine, X } from '@lucide/vue'
+import GitHubMark from '~/components/app/GitHubMark.vue'
 import { sites } from '~/data/sites'
 
 const route = useRoute()
 const nav = [
   { label: '首页', to: '/', icon: Home },
-  { label: 'Skills', to: '/skills', icon: BookOpen },
+  { label: '案例', to: '/#cases', icon: Layers },
+  { label: '随笔', to: '/#demos', icon: PenLine },
+  { label: '组件', to: '/#components', icon: Boxes },
+  { label: 'Skills', to: '/skills/skill', match: '/skills', icon: BookOpen },
   { label: 'GitHub', to: 'https://github.com/chidiao/sketch', icon: GitHubMark, external: true },
 ].map((item) => ({
   ...item,
@@ -17,7 +20,52 @@ const nav = [
     ? { href: item.to, target: '_blank', rel: 'noopener noreferrer' }
     : { to: item.to },
 }))
-const isActive = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
+// 首页分区滚动跟随
+const SECTION_IDS = ['cases', 'demos', 'components']
+const activeSection = ref('')
+let spyRaf = 0
+let spyLocked = false
+let spyLockTimer
+
+function syncActiveSection() {
+  spyRaf = 0
+  if (route.path !== '/') { activeSection.value = ''; return }
+  if (spyLocked) return
+  let current = ''
+  for (const id of SECTION_IDS) {
+    const el = document.getElementById(id)
+    if (el && el.getBoundingClientRect().top <= 120) current = id
+  }
+  activeSection.value = current
+}
+
+function onScroll() {
+  if (spyRaf) return
+  spyRaf = requestAnimationFrame(syncActiveSection)
+}
+
+function lockSection(id) {
+  activeSection.value = id
+  spyLocked = true
+  clearTimeout(spyLockTimer)
+  spyLockTimer = setTimeout(() => { spyLocked = false }, 1200)
+}
+
+watch(() => route.hash, (hash) => {
+  const id = hash.replace(/^#/, '')
+  if (SECTION_IDS.includes(id)) lockSection(id)
+}, { immediate: true })
+
+watch(() => route.path, () => { nextTick(() => syncActiveSection()) })
+
+const isActive = (item) => {
+  if (item.to.includes('#')) {
+    const id = item.to.split('#')[1]
+    return route.path === '/' && activeSection.value === id
+  }
+  if (item.to === '/') return route.path === '/' && !activeSection.value
+  return route.path.startsWith(item.match || item.to)
+}
 
 const isCase = computed(() => {
   const seg = route.path.split('/').filter(Boolean)
@@ -56,12 +104,17 @@ onMounted(() => {
   window.addEventListener('pointermove', showChrome)
   window.addEventListener('pointerdown', showChrome)
   window.addEventListener('keydown', showChrome)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  syncActiveSection()
 })
 onBeforeUnmount(() => {
   clearTimeout(idleTimer)
   window.removeEventListener('pointermove', showChrome)
   window.removeEventListener('pointerdown', showChrome)
   window.removeEventListener('keydown', showChrome)
+  window.removeEventListener('scroll', onScroll)
+  cancelAnimationFrame(spyRaf)
+  clearTimeout(spyLockTimer)
 })
 
 const navLinkClass = 'inline-flex items-center gap-[6px] rounded-lg px-3 py-1.5 text-[13px] transition-colors'
@@ -82,9 +135,9 @@ const navLinkClass = 'inline-flex items-center gap-[6px] rounded-lg px-3 py-1.5 
           <component
             :is="item.tag"
             v-for="item in nav"
-            :key="item.to"
+            :key="item.label"
             v-bind="item.attrs"
-            :class="[navLinkClass, item.external ? 'ml-1 px-2.5' : '', isActive(item.to) ? 'bg-white/8 text-[#d2ff30]' : 'text-white/55 hover:text-white']"
+            :class="[navLinkClass, item.external ? 'ml-1 px-2.5' : '', isActive(item) ? 'bg-white/8 text-[#d2ff30]' : 'text-white/55 hover:text-white']"
             :title="item.external ? item.label : undefined"
             :aria-label="item.external ? item.label : undefined"
           >
@@ -134,10 +187,10 @@ const navLinkClass = 'inline-flex items-center gap-[6px] rounded-lg px-3 py-1.5 
             <component
               :is="item.tag"
               v-for="item in nav"
-              :key="item.to"
+              :key="item.label"
               v-bind="item.attrs"
               class="flex items-center gap-[10px] rounded-[10px] px-3 py-[10px] text-[13px] transition-colors"
-              :class="isActive(item.to) ? 'bg-white/8 text-[#d2ff30]' : 'text-white/70 hover:bg-white/5 hover:text-white'"
+              :class="isActive(item) ? 'bg-white/8 text-[#d2ff30]' : 'text-white/70 hover:bg-white/5 hover:text-white'"
               @click="menuOpen = false"
             >
               <component :is="item.icon" :size="15" :stroke-width="item.external ? undefined : 1.8" />

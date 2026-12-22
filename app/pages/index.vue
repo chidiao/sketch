@@ -3,10 +3,13 @@ import { computed } from 'vue'
 import { Sparkles } from '@lucide/vue'
 import { sites } from '~/data/sites'
 import { demos } from '~/data/demos'
+import { components } from '~/data/components'
 
 // 首页卡片数据
-const items = computed(() => [
-  ...sites.flatMap((s) => [
+const groups = computed(() => {
+  let no = 0
+  const withNo = (arr) => arr.map((item) => ({ ...item, no: ++no }))
+  const cases = sites.flatMap((s) => [
     { key: `site-${s.slug}`, label: s.name, short: '官网', to: s.url, cover: s.cover, hue: s.hue, external: true },
     ...s.cases.map((c) => ({
       key: `case-${c.to}`,
@@ -16,21 +19,22 @@ const items = computed(() => [
       cover: c.cover,
       hue: c.hue || s.hue,
     })),
-  ]),
-  ...demos.map((d) => ({
-    key: `demo-${d.slug}`,
-    label: d.label || d.title,
-    short: d.short,
-    to: d.to,
-    cover: d.cover,
-    hue: d.hue,
-  })),
-])
+  ])
+  return [
+    { id: 'cases', no: '01', label: '案例', en: 'CASES', items: withNo(cases) },
+    { id: 'demos', no: '02', label: '随笔', en: 'NOTES', items: withNo(demos.map((d) => ({
+      key: `demo-${d.slug}`, label: d.label || d.title, short: d.short, to: d.to, cover: d.cover, hue: d.hue,
+    }))) },
+    { id: 'components', no: '03', label: '组件', en: 'COMPONENTS', items: withNo(components.map((c) => ({
+      key: `component-${c.slug}`, label: c.label, short: c.short, to: c.to, cover: c.cover, hue: c.hue,
+    }))) },
+  ]
+})
 </script>
 
 <template>
   <!-- Hero -->
-  <main class="mx-auto max-w-[1200px] px-6 pb-20">
+  <main class="mx-auto max-w-[1200px] px-6 pb-[45vh]">
     <header class="grid items-center gap-10 py-14 md:grid-cols-[minmax(0,.9fr)_minmax(0,1fr)] md:gap-20 md:py-20">
       <div class="flex items-center gap-6">
         <img class="h-[76px] w-[76px] flex-none md:h-[104px] md:w-[104px]" src="/logo.svg" alt="Sketch logo">
@@ -51,9 +55,22 @@ const items = computed(() => [
       </div>
     </header>
 
-    <section class="border-t border-white/8 pt-9">
+    <section
+      v-for="(group, gi) in groups"
+      :id="group.id"
+      :key="group.id"
+      class="scroll-mt-[72px] border-t border-white/8 pt-9"
+      :class="gi ? 'mt-14' : ''"
+    >
+      <div class="mb-6 flex items-center gap-4">
+        <span class="inline-flex h-[22px] flex-none items-center rounded-[5px] border border-[#d2ff30]/25 bg-[#d2ff30]/8 px-[7px] font-mono text-[10px] tracking-[.12em] text-[#d2ff30]/85">{{ group.no }}</span>
+        <h2 class="m-0 flex-none text-[19px] font-semibold tracking-[.08em] text-white/90">{{ group.label }}</h2>
+        <span class="flex-none font-mono text-[10px] tracking-[.18em] text-white/28">{{ group.en }}</span>
+        <span class="h-px flex-1 bg-white/8" />
+        <span class="flex-none font-mono text-[11px] text-white/30">{{ String(group.items.length).padStart(2, '0') }}</span>
+      </div>
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <CaseCard v-for="(item, i) in items" :key="item.key" :item="item" :index="i" />
+        <AppCaseCard v-for="item in group.items" :key="item.key" :item="item" :index="item.no - 1" />
       </div>
     </section>
   </main>
