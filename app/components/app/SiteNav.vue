@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0c0e]/55 shadow-[inset_0_1px_0_rgba(255,255,255,.05)] backdrop-blur-xl backdrop-saturate-150">
+  <header class="site-nav fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0c0e]/55 shadow-[inset_0_1px_0_rgba(255,255,255,.05)] backdrop-blur-xl backdrop-saturate-150">
     <nav class="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6">
       <NuxtLink to="/" class="inline-flex items-center gap-[9px] text-[15px] font-bold tracking-[-.02em] text-white/90 hover:text-white">
         <img src="/logo.svg" alt="Sketch logo" class="h-[24px] w-[24px]">

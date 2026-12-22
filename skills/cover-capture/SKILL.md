@@ -10,8 +10,23 @@ description: 为 sketch 项目的官网卡、复刻案例与自有案例生成�
 | 来源 | 截什么 | 路径 |
 |---|---|---|
 | 官网卡 | 外链官网首屏 | `public/covers/<站点 slug>.webp` |
-| 复刻案例 | 本站 `/full/<站点>/<案例>` 纯净画面 | `public/covers/<站点>/<案例>.webp` |
-| 自有案例 | 本站 `/full/demos/<slug>` 纯净画面 | `public/covers/demos/<slug>.webp` |
+| 复刻案例 | 本站 `/<站点>/<案例>?full=1` 纯净画面 | `public/covers/<站点>/<案例>.webp` |
+| 自有案例 | 本站 `/demos/<slug>?full=1` 纯净画面 | `public/covers/demos/<slug>.webp` |
+
+## 0. 只有空封面才动，其余一律不碰
+
+**判断依据是「这个条目有没有封面」，不是封面长什么样。**
+
+| 状态 | 做法 |
+|---|---|
+| 图片封面（`/covers/xxx.webp`） | **不更新、不替换、不提醒** |
+| 文字封面（如 `cover: 'Bubble'`） | **不更新、不替换、不提醒** |
+| 柔光占位（`cover: ''`） | 空封面 → 可以生成，生成前问用户一句要截哪几个 |
+
+- 案例代码改过、封面可能过期 —— **也不要提醒**。封面是主观挑图，跟代码正确性无关，用户没提就当它没问题。
+- 用户明确说「重新截封面 / 封面不对」→ 才可以跑 `capture.mjs` 覆盖同名文件。
+- 官网卡、复刻案例、自有案例的封面一旦存在就都属于「不碰」。
+- 反过来：条目封面为空时是**该补**的缺口，可以主动提出「这个条目还没封面，要不要截」，但要等用户点头再跑脚本。
 
 ## 1. 官网卡：截外链官网
 
@@ -31,12 +46,12 @@ description: 为 sketch 项目的官网卡、复刻案例与自有案例生成�
 
 ## 2. 本地案例：截纯净画面（推荐一键脚本）
 
-案例在项目内运行，但站点带 nav 和外壳按钮，直接截会把外壳拍进封面。用 `/full` 全屏视图（见 `fullscreen-view` skill）+ CDP 截图，已封装成脚本：
+案例在项目内运行，但站点带 nav 和外壳按钮，直接截会把外壳拍进封面。用全屏视图（`?full=1`，见 `fullscreen-view` skill）+ CDP 截图，已封装成脚本：
 
 ```bash
 cd "D:/git/sketch"
-node skills/cover-capture/capture.mjs code-rain                 # 自有案例 → /full/demos/code-rain
-node skills/cover-capture/capture.mjs gamehub/compat           # 复刻案例 → /full/gamehub/compat
+node skills/cover-capture/capture.mjs code-rain                 # 自有案例 → /demos/code-rain?full=1
+node skills/cover-capture/capture.mjs gamehub/compat           # 复刻案例 → /gamehub/compat?full=1
 node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 ```
 
@@ -48,20 +63,25 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 | `--wait` | 4000 | 资源就绪后再等动画的毫秒数（视频类 6000，Canvas 类 4000，跑马灯 3500） |
 | `--port` | 3000 | dev server 端口 |
 | `--debug-port` | 9224 | CDP 端口；连续批量生成时换开避免冲突 |
+| `--min-images` | 0 | 就绪条件再加一条：已解码图片数 ≥ N。异步出图的 demo 必填（如图墙 `--min-images 10`） |
 | `--video-time` | 无 | 精确帧：暂停视频并 seek 到指定秒（见下节） |
 
-**注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会立刻判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。遇到这类 demo 一律把 `--wait` 调大（图墙用 8000），或者截完目视确认画面不是骨架屏。
+**注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会**立刻**判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。纯靠 `--wait` 兜底不稳（外网 CDN 一慢就截到骨架屏，图墙曾多次产出 3.9KB 的空图）。**异步出图的 demo 一律加 `--min-images`**：图墙是 logo + 9 张 picsum = 10 张，全部解码完才算就绪。
+
+```bash
+node skills/cover-capture/capture.mjs picsum --wait 4000 --min-images 10
+```
 
 脚本做的事：
 1. 启动系统 Chrome（`--headless=new --window-size=1440,900 --remote-debugging-port=<debug-port>`）
-2. CDP 连上后 `Emulation.setDeviceMetricsOverride` 固定 1440×900，导航到 `http://localhost:<port>/full/<rel>`
-3. 轮询等 `readyState`、非 lazy 图片、视频 `readyState>=2`（最多 12s），再等 `--wait` 让动画进入有内容的一帧
-4. `Page.captureScreenshot` 存临时 PNG → `npx -y sharp-cli ... resize 800 500 -f webp -q 80` → 对应 webp 路径
+2. CDP 连上后 `Emulation.setDeviceMetricsOverride` 固定 1440×900，导航到 `http://localhost:<port>/<rel>?full=1`
+3. 轮询等 `readyState`、非 lazy 图片、视频 `readyState>=2`、已解码图片数 ≥ `--min-images`（最多 18s，未达成会打警告），再等 `--wait` 让动画进入有内容的一帧
+4. `Page.captureScreenshot` 存临时 PNG → `npx -y sharp-cli ... resize 800 500 -f webp -q 80` → 对应 webp 路径（目标已存在时打「⚠ 覆盖已有封面」警告）
 5. 关 Chrome（Windows 用 `taskkill /T`）、删临时 PNG 与 profile（`.cover-*.png`、`.cover-chrome-*`、`.tmp-*` 已在 `.gitignore`）
 
 **为什么必须 CDP**：localhost 页面带 Nuxt dev 的 HMR 长连接，`chrome --screenshot` 直接截会卡住不退出；CDP 截完主动关闭进程即可。也不要用 `file://` 静态快照，Canvas / 视频类案例需要真实执行 JS 才有画面。
 
-**不要复用别的项目现成缩略图，也不要一站点共用一张**：首页现在以案例为单位，每个案例一张实拍封面；案例代码改了就重跑一次脚本覆盖同名 webp。
+**不要复用别的项目现成缩略图，也不要一站点共用一张**：首页现在以案例为单位，每个案例一张实拍封面；**已有封面（图片或文字）一律不主动重截，也不提醒用户**（见第 0 节）。
 
 ### 精确帧：视频类案例
 
@@ -92,7 +112,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 800
 | 命名 | 官网与站点同名；案例与路由末段同名；自有与 demo 的 `slug` 同名 |
 | 截图视口 | 1440 × 900（同为 8:5，缩放不裁切） |
 
-**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `app/components/app/CaseCard.vue` 的 aspect 类、`uno.config.ts` 的 shortcut、`capture.mjs` 的 resize 参数和本表。
+**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `app/components/app/CaseCard.vue` 的 aspect 类、`capture.mjs` 的 resize 参数和本表。
 
 封面完整展示（`object-fit: cover` + 容器同比例，不裁切），两行信息条在封面下方的独立区域，不叠加在封面上（见 `home-card`）。
 
@@ -112,10 +132,11 @@ rm -f public/covers/<slug>.png
 - 自有案例：`app/data/demos.js` 对应条目加 `label` / `short` / `cover`。
 - 组件卡：`app/data/components.js` 对应条目加 `label` / `short` / `cover` / `hue` / `to`。
 - 首页 `index.vue` 的 `items` 自动把「官网卡 + 所有 cases + 所有 demos + 所有 components」拼成单一 grid，不需要改首页代码。
+- 改 `cover` 字段的路径指向同样属于「动封面」，已有封面不主动换（第 0 节）；只有 `cover: ''` 的空条目才值得补。
 
 ### 组件卡封面（暂用文字）
 
-组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不生成 `/full` 版（见 `fullscreen-view`），所以 `capture.mjs` 现有的「截 `/full/...` 纯净画面」链路对它不适用。
+组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不进全屏视图（见 `fullscreen-view`），所以 `capture.mjs` 现有的「截 `?full=1` 纯净画面」链路对它不适用。
 
 `AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。目前 `components.js` 里 `cover: 'Bubble'`，渲染成 8:5 渐变文字封面（不是截图）；改回 `''` 是柔光占位块，换成 `'/covers/...'` 才是实拍封面（见 `home-card`）。
 
@@ -130,7 +151,7 @@ rm -f public/covers/<slug>.png
 
 ```bash
 curl -s -o /dev/null -w "%{http_code} %{size_download}\n" http://localhost:3000/covers/gamehub/reviews.webp
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/full/gamehub/reviews
+curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/gamehub/reviews?full=1"
 ```
 
 应为 `200`、封面体积 < 100KB；再打开 webp 目视确认：**画面里不能有 nav、返回按钮、全屏入口、案例标题**，主体居中（见 `case-stage`），且动画/视频类案例要有实际内容（不是空背景）。

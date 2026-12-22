@@ -1,8 +1,8 @@
-// 案例封面一键生成：截 /full/... 的纯净画面 → 800×500 WebP
+// 案例封面一键生成：截 ?full=1 的纯净画面 → 800×500 WebP
 //
-//   node skills/cover-capture/capture.mjs <slug>                 # 自有案例 → /full/demos/<slug>  → public/covers/demos/<slug>.webp
-//   node skills/cover-capture/capture.mjs <site>/<case>          # 复刻案例 → /full/<site>/<case> → public/covers/<site>/<case>.webp
-//   node skills/cover-capture/capture.mjs ... --wait 6000 --port 3000 --debug-port 9224
+//   node skills/cover-capture/capture.mjs <slug>                 # 自有案例 → /demos/<slug>?full=1  → public/covers/demos/<slug>.webp
+//   node skills/cover-capture/capture.mjs <site>/<case>          # 复刻案例 → /<site>/<case>?full=1 → public/covers/<site>/<case>.webp
+//   node skills/cover-capture/capture.mjs ... --wait 6000 --port 3000 --debug-port 9224 --min-images 10
 //   node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 500   # 精确截视频第 21s
 //
 // 为什么用 CDP：localhost 页面带 Nuxt dev 的 HMR 长连接，
@@ -26,11 +26,12 @@ if (!target) {
 const root = resolve(import.meta.dirname, '../..')
 const port = opt('port', '3000')
 const wait = Number(opt('wait', '4000'))
+const minImages = Number(opt('min-images', '0'))
 const debugPort = Number(opt('debug-port', '9224'))
 const videoTime = opt('video-time', null)
 const isDemo = !target.includes('/')
 const rel = isDemo ? `demos/${target}` : target
-const url = `http://localhost:${port}/full/${rel}`
+const url = `http://localhost:${port}/${rel}?full=1`
 const tag = target.replace(/\//g, '-')
 const png = resolve(root, `.cover-${tag}.png`)
 const out = opt('out', resolve(root, 'public/covers', `${rel}.webp`))
@@ -87,17 +88,20 @@ try {
   })
   await send('Page.navigate', { url })
   // 等资源出画面：readyState、非 lazy 图片、视频有数据（最多 12s）
-  for (let i = 0; i < 30; i++) {
+  let ready = false
+  for (let i = 0; i < 45; i++) {
     await sleep(400)
     const r = await send('Runtime.evaluate', {
       expression: `(()=>{if(document.readyState!=='complete')return false;
         if([...document.images].filter(i=>i.loading!=='lazy').some(i=>!i.complete))return false;
         if([...document.querySelectorAll('video')].some(v=>v.readyState<2))return false;
+        if(${minImages} && [...document.images].filter(i=>i.complete&&i.naturalWidth>0).length < ${minImages})return false;
         return true})()`,
       returnByValue: true,
     })
-    if (r.result?.result?.value === true) break
+    if (r.result?.result?.value === true) { ready = true; break }
   }
+  if (!ready) console.warn(`⚠ 18s 内未达到就绪条件（min-images=${minImages}），仍按当前画面截图`)
 
   // 精确帧：暂停视频并 seek 到指定秒，同时把循环 CSS 动画同步到同一时刻
   if (videoTime != null) {
@@ -139,6 +143,7 @@ try {
   console.log(`截图 ${url} → ${png}`)
 
   mkdirSync(dirname(out), { recursive: true })
+  if (existsSync(out)) console.warn(`⚠ 覆盖已有封面：${out}`)
   const r = spawnSync('npx', [
     '-y', 'sharp-cli', '-i', png, '-o', out,
     'resize', '800', '500', '-f', 'webp', '-q', '80',

@@ -11,12 +11,15 @@ const isCase = computed(() => {
   return sites.some((s) => s.slug === seg[0])
 })
 
+const isFull = computed(() => route.query.full === '1')
+
+useHead({ htmlAttrs: computed(() => (isFull.value ? { class: 'is-full' } : {})) })
 </script>
 
 <template>
-  <div class="[--nav-h:56px]">
+  <div>
     <AppSiteNav />
-    <AppCaseShell :is-case="isCase" />
+    <AppCaseShell :is-case="isCase" :full="isFull" />
 
     <slot />
   </div>

@@ -11,33 +11,33 @@ export const sites = [
     cases: [
       {
         title: 'compat 右侧动画',
-        label: '兼容动画',
+        label: '界面演示动画',
         desc: '机型弹层上滑 + 游戏卡交错淡入 + 数字补间',
         to: '/gamehub/compat',
         cover: '/covers/gamehub/compat.webp',
         hue: ['#F97316', '#7C3AED'],
-        tags: ['Vue 3', 'Nuxt 4', 'Web Animation'],
+        tags: ['Vue 3', 'Nuxt 4', 'Web Animation']
       },
       {
         title: '玩家评价滚动',
-        label: '玩家评价',
+        label: '评论滚动动画',
         desc: '双向跑马灯 · 无缝循环 + 悬停暂停 + 两侧渐隐',
         to: '/gamehub/reviews',
         cover: '/covers/gamehub/reviews.webp',
         hue: ['#F5C518', '#22D3EE'],
-        tags: ['Vue 3', 'CSS Animation'],
+        tags: ['Vue 3', 'CSS Animation']
       },
       {
         title: '首屏动态背景',
-        label: '首屏背景',
+        label: '实机演示动画',
         desc: '倾斜滑动的封面墙 + 居中实机录屏，无文案与按钮',
         to: '/gamehub/hero',
         cover: '/covers/gamehub/hero.webp',
         hue: ['#84CC16', '#2563EB'],
-        tags: ['Vue 3', 'CSS Animation', 'Video'],
-      },
-    ],
-  },
+        tags: ['Vue 3', 'CSS Animation', 'Video']
+      }
+    ]
+  }
 ]
 
 export function findSite(slug) {

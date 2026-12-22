@@ -1,6 +1,6 @@
 <script setup>
 // 首页卡片
-import { computed, resolveComponent } from 'vue'
+import { computed } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
 
 const props = defineProps({
@@ -8,10 +8,6 @@ const props = defineProps({
   index: { type: Number, required: true },
 })
 const label = computed(() => props.item.label || props.item.name || props.item.title)
-const tag = computed(() => (props.item.external ? 'a' : resolveComponent('NuxtLink')))
-const attrs = computed(() => (props.item.external
-  ? { href: props.item.to, target: '_blank', rel: 'noopener noreferrer' }
-  : { to: props.item.to || `/${props.item.slug}` }))
 const coverKind = computed(() => {
   const c = props.item.cover
   if (!c) return 'empty'
@@ -21,11 +17,10 @@ const coverKind = computed(() => {
 </script>
 
 <template>
-  <component
-    :is="tag"
-    v-bind="attrs"
-    class="site-tile group"
-    :style="{ '--h': item.hue[0], '--h2': item.hue[1] }"
+  <AppSiteTile
+    :to="item.to || `/${item.slug}`"
+    :external="item.external"
+    :hue="item.hue"
     :aria-label="`查看 ${label}`"
   >
     <img
@@ -55,5 +50,5 @@ const coverKind = computed(() => {
         <p class="m-0 mt-[5px] truncate text-[11px] leading-[1.5] text-white/40">{{ item.short }}</p>
       </div>
     </div>
-  </component>
+  </AppSiteTile>
 </template>

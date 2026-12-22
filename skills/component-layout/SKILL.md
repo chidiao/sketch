@@ -13,7 +13,8 @@ app/components/
 │   ├── CaseCard.vue
 │   ├── CaseShell.vue
 │   ├── GitHubMark.vue
-│   └── SiteNav.vue
+│   ├── SiteNav.vue
+│   └── SiteTile.vue
 ├── common/             通用可复用 / 展示型组件（新增「组件」分类的落位）
 │   └── bubble/         多文件组件各占一个目录
 │       ├── index.vue
@@ -52,6 +53,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | `app/components/app/CaseShell.vue` | `<AppCaseShell />` |
 | `app/components/app/GitHubMark.vue` | `<AppGitHubMark />` |
 | `app/components/app/SiteNav.vue` | `<AppSiteNav />` |
+| `app/components/app/SiteTile.vue` | `<AppSiteTile />` |
 | `app/components/common/bubble/index.vue` | `<CommonBubble />` |
 | `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
 | `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
@@ -61,14 +63,14 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 
 ## 与案例舞台的边界
 
-- `gamehub/` 与 `demos/` 下的组件是**案例主体**：满屏、居中、无标题，受 `case-stage` 约束，走 `/full` 双视图与 `cover-capture` 封面链路。
-- `common/` 下的组件是**局部可复用件**（如 `Bubble` 的 `.bubble-stage` 只是带背景的 flex 容器），不占满视口、不受 `case-stage` 约束。它的展示页是**内容页**（标题 + 说明 + 多个预览 + Props），走 `/components/<slug>`，不生成 `/full` 版（见 `fullscreen-view`）。
+- `gamehub/` 与 `demos/` 下的组件是**案例主体**：满屏、居中、无标题，受 `case-stage` 约束，走 `?full=1` 全屏视图与 `cover-capture` 封面链路。
+- `common/` 下的组件是**局部可复用件**（如 `Bubble` 的 `.bubble-stage` 只是带背景的 flex 容器），不占满视口、不受 `case-stage` 约束。它的展示页是**内容页**（标题 + 说明 + 多个预览 + Props），走 `/components/<slug>`，不进全屏视图（见 `fullscreen-view`）。
 - 组件卡的**截图封面链路尚未落地**：`app/data/components.js` 里 `cover` 暂用文字 `'Bubble'`，由 `AppCaseCard` 渲染成渐变文字封面；`cover` 支持图片路径 / 文字 / 空三态（见 `home-card` / `cover-capture`）。
 - `app/` 下的组件是站点外壳的一部分，不算案例内容。
 
 案例页仍只负责引用组件 + `useHead`，外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
 
-**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" />`、`<slot />`（根 div 上挂 `[--nav-h:56px]` 声明本布局有导航）。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构，也不再决定页面的顶部占位与高度——那由页面自己用 `pt-nav` / `min-h-nav` 声明，见 `fullscreen-view`。
+**layout 只做编排，不堆内容**：`layouts/default.vue` 现在只有三件事——渲染 `<AppSiteNav />`、渲染 `<AppCaseShell :is-case="isCase" :full="isFull" />`、`<slot />`（顶部占位由 `:root` 的 `--nav-h` 决定，见 `fullscreen-view`）。导航栏、案例外壳各自的样式与交互都住在 `app/components/app/` 的组件里，layout 不再内联 header 结构，也不再决定页面的顶部占位与高度——那由页面自己用 `pt-nav`（另有 `pt-nav-2` / `-pt-nav-2` 增减）与 `min-h-[calc(100vh_-_var(--nav-h))]` 声明，见 `fullscreen-view`。
 
 ## 首个展示型组件：Bubble
 
@@ -106,7 +108,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | 想去掉前缀配 `pathPrefix:false` | 会抹掉子目录带来的区分，与「遵循 Nuxt 规范」相悖 | 接受前缀，前缀就是分类标识 |
 | 组名想用 `xiaoji` | 与 `sites.js` slug、`/gamehub/*` 路由、`public/covers/gamehub/` 不同名 | 组名跟站点 slug 走；真有多个 xiaoji 站点再升一层 |
 | 多文件组件散在分类目录里 | `Xxx.vue` 与 `Xxx.css` 平铺，多了分不清归属 | 建 `<组件名>/` 子目录放 `index.vue` + 附带文件；Nuxt 命名仍是 `<分类><组件名>` |
-| `/components/<slug>` 意外出现 `/full` 版 | `pages:extend` 的「≥2 级路径」规则把它也算案例 | 过滤里排除 `seg[0] === "components"`（见 `fullscreen-view`） |
+| 复杂外观写成 UnoCSS shortcut | shortcut 是扁平字符串，几十条声明堆在一起无法维护，还容易触发 UnoCSS 优先级问题 | 抽成组件 + scoped 样式（首页瓷砖外观已抽成 `app/components/app/SiteTile.vue`，用 `<AppSiteTile />`） |
 
 ## 验收
 
@@ -114,7 +116,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 grep -E 'app/components/(app|common|gamehub|demos)/' .nuxt/components.d.ts | head
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/full/components/bubble   # 404
+curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/components/bubble?full=1"   # 200 但仍是内容页
 ```
 
-应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` 等声明；首页、5 个案例页、组件展示页均 `200`，组件展示页没有 `/full` 版。
+应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` 等声明；首页、5 个案例页、组件展示页均 `200`。组件展示页是内容页，不提供「进入全屏」入口（但 `?full=1` 仍会隐藏导航栏）。
