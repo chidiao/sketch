@@ -4,17 +4,17 @@ useHead({ title: '光泽泡泡 · 组件 · Sketch' })
 const propRows = [
   { name: 'size', type: 'number', def: '160', desc: '泡泡直径（px）' },
   { name: 'gap', type: 'number', def: '28', desc: '泡泡间距（px）' },
-  { name: 'colors', type: '{ name, value }[]', def: '七色数组', desc: '配色列表，value 为颜色值' },
+  { name: 'colors', type: '{ name, value }[]', def: '七色数组', desc: '配色列表，value 为颜色值' }
 ]
 const customColors = [
   { name: '青', value: '#0ea5e9' },
   { name: '紫', value: '#8b5cf6' },
-  { name: '玫红', value: '#ec4899' },
+  { name: '玫红', value: '#ec4899' }
 ]
 </script>
 
 <template>
-  <main class="mx-auto max-w-[900px] px-6 pb-24 pt-nav">
+  <main class="mx-auto max-w-[900px] px-6 pb-24 pt-nav-6">
     <header class="border-b border-white/10 pb-8">
       <h1 class="m-0 text-[28px] font-bold tracking-wide">光泽泡泡</h1>
       <p class="mt-3 max-w-[600px] text-[13px] leading-[1.9] text-white/50">

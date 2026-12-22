@@ -56,6 +56,7 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 | `app/CaseCard.vue` | `<AppCaseCard />` | 分类 `app` + 文件名 |
 | `app/GitHubMark.vue` | `<AppGitHubMark />` | 分类 + 文件名 |
 | `common/CodeBlock.vue` | `<CommonCodeBlock />` | 分类 + 文件名 |
+| `common/code-block/Window.vue` | `<CommonCodeBlockWindow />` | 分类 + 子目录 + 文件名（`code-block` 目录进前缀，多文件代码块组件放此目录） |
 | `common/bubble/index.vue` | `<CommonBubble />` | 分类 + 目录名（`index.vue` 用目录名，Nuxt 自动 pascalize） |
 | `gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` | 分类 + 文件名 |
 | `demos/CssPatterns.vue` | `<DemosCssPatterns />` | 分类 + 文件名 |
@@ -77,6 +78,8 @@ app/components/
 │   └── SiteTile.vue
 ├── common/                  # 通用可复用 / 展示型
 │   ├── CodeBlock.vue        # 单文件，平铺（shiki 高亮内部复用件）
+│   ├── code-block/          # 多风格代码块组件（目录名小写，进前缀）
+│   │   └── Window.vue       # 窗口风格 + code group 切换
 │   └── bubble/              # 多文件，独占目录（目录名小写）
 │       ├── index.vue
 │       └── bubble.css

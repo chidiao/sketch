@@ -17,6 +17,8 @@ app/components/
 │   └── SiteTile.vue
 ├── common/             通用可复用 / 展示型组件（新增「组件」分类的落位）
 │   ├── CodeBlock.vue   单文件组件平铺
+│   ├── code-block/     多风格代码块组件（目录小写，进前缀，见 component-naming）
+│   │   └── Window.vue  窗口风格 + code group 切换
 │   └── bubble/         多文件组件各占一个目录（目录小写，见 component-naming）
 │       ├── index.vue
 │       └── bubble.css
@@ -61,6 +63,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | `app/components/app/SiteTile.vue` | `<AppSiteTile />` |
 | `app/components/common/bubble/index.vue` | `<CommonBubble />` |
 | `app/components/common/CodeBlock.vue` | `<CommonCodeBlock />` |
+| `app/components/common/code-block/Window.vue` | `<CommonCodeBlockWindow />` |
 | `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
 | `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
 | `app/components/demos/PicsumWall.vue` | `<DemosPicsumWall />` |

@@ -46,7 +46,7 @@ docs/                       # 原站拆解笔记
 
 **三条内容线**：复刻是「站点 → 案例」两层（`sites.js`）；自有案例扁平一层（`demos.js`，靠 `kind` + `tags` 分类）；展示型组件是 `components.js` + `/components/<slug>` 详情页（`common/` 下的组件由详情页展示，详情页是内容页、不进全屏视图）。首页**按分类拆成三个 section**（案例 / 随笔 / 组件），各带设计感标题与锚点 `#cases` / `#demos` / `#components`，导航三项点击平滑滚动到锚点（`app/router.options.ts`）；卡片编号跨分区全局连续。
 
-**路由**：`/` 首页 · `/gamehub` 站点页 · `/gamehub/{compat,reviews,hero,scroll}` 案例页 · `/demos/{code-rain,picsum,css-patterns}` · `/components/bubble` 组件详情页 · `/skills`（跳本文）· `/skills/<name>/skill` 文档页 · 案例页加 `?full=1` 为全屏版（隐藏导航栏，仅案例页生效）· `/gamehub-compat` 301 到 `/gamehub/compat`。
+**路由**：`/` 首页 · `/gamehub` 站点页 · `/gamehub/{compat,reviews,hero,scroll}` 案例页 · `/demos/{code-rain,picsum,css-patterns}` · `/components/{bubble,code-window}` 组件详情页 · `/skills`（跳本文）· `/skills/<name>/skill` 文档页 · 案例页加 `?full=1` 为全屏版（隐藏导航栏，仅案例页生效）· `/gamehub-compat` 301 到 `/gamehub/compat`。
 
 ## 三、核心约定速查
 
@@ -73,6 +73,7 @@ docs/                       # 原站拆解笔记
 - **加自有 demo**：`demos.js` 加一项 → `app/pages/demos/` 加页面 → 封面为空则 `node skills/cover-capture/capture.mjs <slug>`（不想截图也可用文字封面，见 `home-card` 三态）。
 - **加多屏滚屏 demo**：复制 `demos/CssPatterns.vue` 骨架（组件 `useTemplateRef` + `useSnapScroll`，DOM 手写 N 屏，双 `<style scoped>`：机制 / 内容分块）；要展示代码用 `<CommonCodeBlock :code="..." />`（Shiki 高亮，不手写 pre）；页面只放组件 + `useHead`，数据入 `demos.js`；详见 `case-stage` 的「整屏滚动舞台」。
 - **加组件**：先按 `component-layout` 判定子目录；再按 `component-naming` 定名字与目录粒度（目录小写、SFC 文件名 PascalCase、单文件平铺、多文件才建 `<name>/` + `index.vue`，自动导入名带前缀如 `<GamehubXxx />`）；展示型组件再补 `components.js` 与 `app/pages/components/<slug>.vue` 详情页。
+- **代码块组件**：`common/CodeBlock.vue`（`<CommonCodeBlock />`）为原基础款；`common/code-block/Window.vue`（`<CommonCodeBlockWindow />`）为窗口风格款，props 支持单块（code/filename）或 code group（tabs 数组），Shiki 构建期预渲染全部代码、切换只换显示。要尝试新 UI 风格就往 `common/code-block/` 加组件。
 - **改封面**：`node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 800`（视频类可精确帧）。**只有用户明确要求才跑**；已有封面（图片/文字）不主动更新，也不提醒「封面过期」。
 - **给页面加外壳按钮**：页面 `definePageMeta({ shellLinks: [{ href, label }] })` 追加外链，外壳固定用 `Link` 图标渲染；「全屏展示」入口仍只给案例页，「返回主页」在普通/全屏两种视图都显示（见 `fullscreen-view`）。
 - **改文档**：编辑 `skills/<name>/SKILL.md`，在线页与 sidebar 自动更新；改动涉及约定时同步本文与 README。

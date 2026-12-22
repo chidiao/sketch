@@ -7,8 +7,17 @@ export const components = [
     desc: 'inset 阴影模拟玻璃质感 + 伪元素高光，尺寸与配色可配',
     cover: 'Bubble',
     hue: ['#86b0ed', '#9013fe'],
-    to: '/components/bubble',
+    to: '/components/bubble'
   },
+  {
+    slug: 'codeBlock',
+    label: '窗口代码块',
+    short: '窗口风格代码面板',
+    desc: 'macOS 圆点标题栏 + tab 切换，Shiki 构建期预渲染全部代码',
+    cover: 'CodeBlock',
+    hue: ['#ff5f57', '#28c840'],
+    to: '/components/code-window'
+  }
 ]
 
 export function findComponent(slug) {
