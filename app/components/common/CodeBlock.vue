@@ -22,6 +22,8 @@ const html = await codeToHtml(props.code, {
 
 <style scoped>
 .code-block {
+  /* width 撑满父容器，max-width 统一上限，避免各代码块按内容收缩导致宽度不一 */
+  width: 100%;
   max-width: min(520px, 84vw);
   padding: 18px 22px;
   border: 1px solid #ffffff1f;
@@ -45,5 +47,11 @@ const html = await codeToHtml(props.code, {
 .code-block :deep(code) {
   display: block;
   font-family: inherit;
+}
+
+/* MDC 全局样式 pre code .line{display:block} 会把 Shiki 每行变成块级，
+   与 Shiki 自带的 \n 换行叠加后行距翻倍。改回 inline，只靠 \n 换行 */
+.code-block :deep(pre code .line) {
+  display: inline;
 }
 </style>
