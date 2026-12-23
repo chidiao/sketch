@@ -1,5 +1,5 @@
 <script setup>
-// 纯 CSS 背景图案：滚动引擎见 useSnapScroll，代码高亮见 CommonCodeBlock
+// 纯 CSS 背景图案：滚动引擎见 useSnapScroll，代码高亮见 AppCodeBlock
 // 首屏为封面（格子背景 + 渐变大标题），其余屏逐屏展示图案与核心代码
 const stage = useTemplateRef('stage')
 useSnapScroll(stage)
@@ -58,27 +58,27 @@ const circlesCode = `.circles {
     <!-- 格子背景 + 核心代码 -->
     <section class="screen">
       <div class="pattern pattern-grid" aria-hidden="true" />
-      <CommonCodeBlock :code="gridCode" />
+      <AppCodeBlock :code="gridCode" />
     </section>
 
     <section class="screen">
       <div class="pattern pattern-dots" aria-hidden="true" />
-      <CommonCodeBlock :code="dotsCode" />
+      <AppCodeBlock :code="dotsCode" />
     </section>
 
     <section class="screen">
       <div class="pattern pattern-stripes" aria-hidden="true" />
-      <CommonCodeBlock :code="stripesCode" />
+      <AppCodeBlock :code="stripesCode" />
     </section>
 
     <section class="screen">
       <div class="pattern pattern-fish" aria-hidden="true" />
-      <CommonCodeBlock :code="fishCode" />
+      <AppCodeBlock :code="fishCode" />
     </section>
 
     <section class="screen">
       <div class="pattern pattern-circles" aria-hidden="true" />
-      <CommonCodeBlock :code="circlesCode" />
+      <AppCodeBlock :code="circlesCode" />
     </section>
   </div>
 </template>

@@ -55,11 +55,11 @@ import { Home, Fullscreen } from '@lucide/vue'
 
 | 位置 | 图标 |
 |---|---|
-| `app/components/app/SiteNav.vue` | `Home` `Layers` `PenLine` `Boxes` `BookOpen`（导航）、`GitHubMark`（导航末尾外链）、`Menu` `X`（小屏折叠） |
-| `app/components/app/CaseShell.vue` | `Fullscreen`（进入全屏）、`Minimize2`（退出全屏）、`Home`（返回主页）、`Link`（页面 `shellLinks` 外链按钮，图标固定） |
+| `app/components/app/site/Nav.vue` | `Home` `Layers` `PenLine` `Boxes` `BookOpen`（导航）、`GitHubMark`（导航末尾外链）、`Menu` `X`（小屏折叠） |
+| `app/components/app/case/Shell.vue` | `Fullscreen`（进入全屏）、`Minimize2`（退出全屏）、`BookOpen`（切换案例拆解文档）、`Home`（返回主页）、`Link`（页面 `shellLinks` 外链按钮，图标固定） |
 | `app/components/app/GitHubMark.vue` | GitHub 品牌标（唯一内联 SVG 例外） |
 | `app/pages/index.vue` | `Sparkles`（hero 标签） |
-| `app/components/app/CaseCard.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |
+| `app/components/app/case/Card.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |
 | `app/pages/skills/[...slug].vue` | `Menu` `X` `ChevronDown`（小屏文档目录折叠按钮） |
 | `app/components/demos/PicsumWall.vue` | `Shuffle`（换一批）、`LoaderCircle`（加载中）、`Copy` `Check`（复制提示） |
 | `app/pages/gamehub/index.vue` | `ArrowUpRight`（访问原站按钮）、`MoveUpRight`（列表右侧圆形图标徽章）、`ArrowLeft`（仅站点不存在时的兜底页） |
@@ -68,4 +68,4 @@ import { Home, Fullscreen } from '@lucide/vue'
 
 站点页不设「返回首页」链接：导航里的「首页」已经承担这个入口。列表尾部图标用 `h-8 w-8 rounded-full border` 徽章包一层，hover 时边框转品牌绿（`group-hover:border-[#d2ff30]/45`）。
 
-复刻组件里保留的原站素材：`ReviewsPanel.vue` 的头像直链、`CompatPanel.vue` 内原站自带图形、`HeroPanel.vue` 的 12 张封面 webp + 实机录屏 mp4 + poster（均为 `https://gamehub.xiaoji.com/assets/*` / `gamehub-cdn.youwo.com` 直链，无防盗链，不落地到 `public/`）。详见 `docs/gamehub-hero.md`。
+复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`CompatPanel.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。

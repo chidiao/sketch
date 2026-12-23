@@ -11,5 +11,13 @@ export default defineContentConfig({
         prefix: '/skills',
       },
     }),
+    caseNotes: defineCollection({
+      type: 'page',
+      source: {
+        cwd: resolve(process.cwd(), 'app/pages'),
+        include: '**/index.md',
+        prefix: '/case-notes',
+      },
+    }),
   },
 })

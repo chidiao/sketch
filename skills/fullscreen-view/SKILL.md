@@ -42,7 +42,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
    }
    ```
 
-   `--nav-h` 从 layout 的根 div 搬到了 `:root`（现在只有一个 layout，nav 恒在），全屏时由 `html.is-full` 归零。`.site-nav` 是 `SiteNav.vue` 的 `<header>` 上的定位类。**不用 `display: none`**：`display` 不可过渡，切换会硬跳；改成 opacity + transform（+ visibility 收尾）才能做出渐隐/划出。
+   `--nav-h` 从 layout 的根 div 搬到了 `:root`（现在只有一个 layout，nav 恒在），全屏时由 `html.is-full` 归零。`.site-nav` 是 `app/site/Nav.vue` 的 `<header>` 上的定位类。**不用 `display: none`**：`display` 不可过渡，切换会硬跳；改成 opacity + transform（+ visibility 收尾）才能做出渐隐/划出。
 3. `app/app.vue`：head 里一段内联脚本，首绘前补标记。
 
    ```js
@@ -102,13 +102,14 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 ## 外壳：一个组件两种形态
 
-`app/components/app/CaseShell.vue`（`<AppCaseShell />`）按 `full` prop 分支：
+`app/components/app/case/Shell.vue`（`<AppCaseShell />`）按 `full` prop 分支：
 
 | 视图 | 按钮 | 图标 | 行为 |
 |---|---|---|---|
 | 普通（展示外壳的页面） | 全屏展示 | `Fullscreen` | 跳同一路径 + `?full=1` |
 | 全屏 | 退出全屏 | `Minimize2` | 跳同一路径（去掉 query） |
 | 两种视图都有 | 返回主页 | `Home` | 跳 `/` |
+| 普通案例页（有文档的案例） | 查看拆解 / 返回案例 | `BookOpen` | 切换当前页的案例文档；全屏时关闭文档模式 |
 
 - 外壳在「案例页 / 声明了 shellLinks 的页面」或「全屏模式」下渲染；「返回主页」两种视图都显示（key 常驻，不参与交替），「全屏展示 ↔ 退出全屏」按 `full` 互斥交替。
 - 位置：**两种视图都固定 `top-[72px]`**，切换时不移动（见「过渡效果」）。
@@ -119,7 +120,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 ## 加新案例的约定
 
-- 页面文件里**只写案例本身**（如 `app/pages/demos/xxx.vue` 里只放组件 + `useHead`），外壳按钮由 `definePageMeta({ shellLinks })` 声明后交给外壳渲染，不要自己写 nav / 返回按钮 / 全屏按钮 / 外链按钮，外壳统一在 layout。
+- 页面文件通常只放案例组件与 `useHead`；需要拆解文档时可用 `AppCaseStudy` 包裹舞台（见 `case-stage`）。外壳按钮由 layout 统一管理，页面不要自行写 nav / 返回 / 全屏按钮；外链通过 `definePageMeta({ shellLinks })` 声明。
 - 退出全屏 / 返回主页由外壳提供，页面自己不要写。
 - 外壳是展示层，允许随鼠标 idle 淡出。
 - nav 是 `fixed` 不占文档流，所以两种视图的案例舞台几何尺寸一致，全屏版封面能直接代表实际效果。
@@ -137,30 +138,15 @@ definePageMeta({
 })
 ```
 
-- `CaseShell.vue` 读 `route.meta.shellLinks`，`v-for` 渲染 `<a target="_blank" rel="noopener noreferrer">`，`:key` 用 `shell-link-${href}`，样式与内置按钮完全一致，`title` / `aria-label` 取 `label`。
+- `app/case/Shell.vue` 读 `route.meta.shellLinks`，`v-for` 渲染 `<a target="_blank" rel="noopener noreferrer">`，`:key` 用 `shell-link-${href}`，样式与内置按钮完全一致，`title` / `aria-label` 取 `label`。
 - 外壳渲染条件就是 `showShell || full`；`useIdleChrome` 的 enabled 同样用 `showShell || full`。`showShell` 在 layout 里算好（案例页或 `shellLinks` 非空），外壳内不重复推导。
 - **「全屏展示」入口跟着 `showShell` 走**：按钮条件写 `!full && showShell`。全屏是站点级模式，凡展示外壳的页面都给入口；不要再按「是否案例页」区分。
 - 外链按钮在两种视图下都显示（含「返回主页」后：普通视图 3 个、全屏视图 3 个），同样受 idle 显隐与按钮交替动画约束；离场时 `leave-active-class` 的 `absolute` 让它脱离文档流，不挤动容器。
 - 只支持外链这一种形态；内链按钮或需要不同图标时再扩 `shellLinks` 的字段与渲染分支。
 
-## 导航锚点平滑滚动
+## 导航
 
-导航的「案例 / 随笔 / 组件」三项不是独立页面，而是首页三组卡片的锚点：`to: '/#cases'` / `'/#demos'` / `'/#components'`。
-
-- `app/router.options.ts` 的 `scrollBehavior(to, from, savedPosition)`：有 `to.hash` 时返回 `{ el: to.hash, behavior: 'smooth', top: 72 }`（72px 避开 `fixed h-14` nav），无 hash 时优先 `savedPosition`、否则 `{ top: 0 }`。同页 hash 变化与跨页跳回首页都走这一条，CDP 采样 `scrollY` 能看到渐进序列（如 `0 → 92 → 787 → 1002 → …`），不是瞬间跳。
-- 首页 section 带 `id` + `scroll-mt-[72px]`；`<main>` 底部留 `pb-[45vh]`，否则最后一组滚到底仍停在视口中间（见 `home-card`）。
-- `isActive` 分三种判定：锚点项按当前命中的分区高亮（见下节），`/` 在首页顶部高亮，其余按 `item.match || item.to` 前缀匹配；`Skills` 用 `match: '/skills'` 指向 `/skills/skill` 总览。
-- 桌面与折叠面板共用同一份 nav 数据；小屏点击后 `menuOpen = false`，不影响滚动。
-
-### 锚点高亮：滚动跟随 + 点击锁定
-
-「案例 / 随笔 / 组件」是首页三个分区的锚点，高亮跟着滚动位置走（scroll spy），不靠 URL 路由匹配。实现在 `app/components/app/SiteNav.vue`：
-
-- `activeSection` 存当前分区 id，`SECTION_IDS = ['cases', 'demos', 'components']` 与首页 section 的 `id` 对应。
-- 滚动时用 `requestAnimationFrame` 节流算一次：分区元素 `getBoundingClientRect().top <= 120` 视为进入视口，取最后一个命中的分区；一个都没命中说明还在 hero 区。
-- `isActive`：锚点项在 `route.path === '/' && activeSection === id` 时高亮；「首页」项在 `route.path === '/' && !activeSection` 时高亮。两者互斥，滚进分区后「首页」自动熄灭。
-- 点击锚点是平滑滚动，途中会经过中间分区导致高亮乱跳。所以 `route.hash` 变化时调 `lockSection(id)`：立刻点亮目标并锁定 1200ms，锁定期内的滚动事件不改写 `activeSection`。
-- 离开首页（`route.path !== '/'`）时 `activeSection` 清空，锚点项不亮。
+导航固定在顶部，桌面横向、小屏折叠；首页分区锚点的平滑滚动与高亮由 `SiteNav` 和 `app/router.options.ts` 实现。具体 section、卡片留白与响应式规则见 [home-card](/skills/home-card/skill)。
 
 ## 封面链路
 

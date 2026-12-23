@@ -1,20 +1,30 @@
 <script setup>
-// 首屏复刻
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const CDN = 'https://gamehub.xiaoji.com/assets/'
 const COVERS = [
-  '73b06647b1', '50dbfe7280', '477e981024', '4e96b0e633',
-  '0ea856c496', '949dab8945', '2aff22dba6', 'ab437644a4',
-  'd9bb298e2c', '3101a1d335', 'd7441f358f', '132d0a26c7',
+  '73b06647b1',
+  '50dbfe7280',
+  '477e981024',
+  '4e96b0e633',
+  '0ea856c496',
+  '949dab8945',
+  '2aff22dba6',
+  'ab437644a4',
+  'd9bb298e2c',
+  '3101a1d335',
+  'd7441f358f',
+  '132d0a26c7'
 ].map((f) => `${CDN}${f}.webp`)
 const VIDEO = 'https://gamehub-cdn.youwo.com/uploads/homepage/220edafcaw.mp4'
 const POSTER = `${CDN}homepage-poster-zh.jpg`
 
-const rows = computed(() => Array.from({ length: 4 }, (_, r) => {
-  const one = Array.from({ length: COVERS.length }, (_, n) => COVERS[(n * 5 + r * 3) % COVERS.length])
-  return [...one, ...one]
-}))
+const rows = computed(() =>
+  Array.from({ length: 4 }, (_, r) => {
+    const one = Array.from({ length: COVERS.length }, (_, n) => COVERS[(n * 5 + r * 3) % COVERS.length])
+    return [...one, ...one]
+  })
+)
 
 const stage = ref(null)
 const video = ref(null)
@@ -27,19 +37,26 @@ onMounted(() => {
   reduceMotion.value = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   if (stage.value) {
-    stageObserver = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        entered.value = true
-        stageObserver?.disconnect()
-      }
-    }, { threshold: 0.2 })
+    stageObserver = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          entered.value = true
+          stageObserver?.disconnect()
+        }
+      },
+      { threshold: 0.2 }
+    )
     stageObserver.observe(stage.value)
   }
+
   if (video.value) {
-    videoObserver = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !reduceMotion.value) video.value?.play().catch(() => {})
-      else video.value?.pause()
-    }, { threshold: 0.2 })
+    videoObserver = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !reduceMotion.value) video.value?.play().catch(() => {})
+        else video.value?.pause()
+      },
+      { threshold: 0.2 }
+    )
     videoObserver.observe(video.value)
   }
 })
@@ -52,17 +69,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- 实机演示 -->
   <section class="hero">
     <!-- 动态背景 -->
     <div class="hero-bg" aria-hidden="true">
       <div class="hb-wall">
-        <div
-          v-for="(row, ri) in rows"
-          :key="ri"
-          class="hb-row"
-          :style="ri % 2 ? { marginLeft: '-160px' } : undefined"
-        >
-          <img v-for="(src, i) in row" :key="i" :src="src" alt="" decoding="async">
+        <div v-for="(row, ri) in rows" :key="ri" class="hb-row" :style="ri % 2 ? { marginLeft: '-160px' } : undefined">
+          <img v-for="(src, i) in row" :key="i" :src="src" alt="" decoding="async" />
         </div>
       </div>
     </div>
@@ -71,7 +84,7 @@ onBeforeUnmount(() => {
     <div ref="stage" class="stage rv-in" :class="{ in: entered }">
       <div class="land glass">
         <div class="scr">
-          <img v-if="reduceMotion" :src="POSTER" alt="">
+          <img v-if="reduceMotion" :src="POSTER" alt="" />
           <video
             v-else
             ref="video"
@@ -114,14 +127,14 @@ onBeforeUnmount(() => {
 }
 
 .hero-bg:after {
-  content: "";
+  content: '';
   background: linear-gradient(#000000e6 0%, #00000047 24%, #00000061 64%, #000 100%);
   position: absolute;
   inset: 0;
 }
 
 .hb-wall {
-  opacity: .32;
+  opacity: 0.32;
   flex-direction: column;
   gap: 20px;
   display: flex;
@@ -145,7 +158,7 @@ onBeforeUnmount(() => {
 
 .hb-row img {
   object-fit: cover;
-  filter: saturate(.75) brightness(.84);
+  filter: saturate(0.75) brightness(0.84);
   border-radius: 16px;
   flex: none;
   width: 300px;
@@ -153,7 +166,9 @@ onBeforeUnmount(() => {
 }
 
 @keyframes hbslide {
-  to { transform: translate(-50%); }
+  to {
+    transform: translate(-50%);
+  }
 }
 
 .stage {
@@ -166,7 +181,7 @@ onBeforeUnmount(() => {
 }
 
 .stage:before {
-  content: "";
+  content: '';
   z-index: -1;
   filter: blur(30px);
   background: radial-gradient(50% 50% at 50% 60%, #d4ff3a29, transparent 70%);
@@ -176,15 +191,19 @@ onBeforeUnmount(() => {
 }
 
 @keyframes breathe {
-  50% { opacity: .55; transform: scale(.96); }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
 }
 
 .stage:after {
-  content: "";
+  content: '';
   z-index: -1;
   pointer-events: none;
   transform-origin: 50% 0;
-  background-image: linear-gradient(#ffffff21 1px, transparent 1px), linear-gradient(90deg, #ffffff21 1px, transparent 1px);
+  background-image:
+    linear-gradient(#ffffff21 1px, transparent 1px), linear-gradient(90deg, #ffffff21 1px, transparent 1px);
   background-position: top;
   background-size: 56px 56px;
   height: 95%;
@@ -202,12 +221,15 @@ onBeforeUnmount(() => {
   border-radius: 30px;
   padding: 10px;
   position: relative;
-  box-shadow: 0 40px 90px #000000b3, 0 0 0 1px #ffffff1a, inset 0 1px #ffffff24;
+  box-shadow:
+    0 40px 90px #000000b3,
+    0 0 0 1px #ffffff1a,
+    inset 0 1px #ffffff24;
 }
 
 .stage .land {
   transform-origin: 50%;
-  transform: scale(var(--sc, .94));
+  transform: scale(var(--sc, 0.94));
   will-change: transform;
 }
 
@@ -217,11 +239,15 @@ onBeforeUnmount(() => {
   background: linear-gradient(150deg, #ffffff21, #ffffff0a 36%, #ffffff05 64%, #ffffff17);
   border-radius: 42px;
   padding: 13px;
-  box-shadow: inset 0 0 0 1px #ffffff3d, inset 0 1px #fff6, inset 0 -1px #ffffff12, 0 60px 120px -40px #000000f2;
+  box-shadow:
+    inset 0 0 0 1px #ffffff3d,
+    inset 0 1px #fff6,
+    inset 0 -1px #ffffff12,
+    0 60px 120px -40px #000000f2;
 }
 
 .land.glass:after {
-  content: "";
+  content: '';
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
@@ -237,13 +263,22 @@ onBeforeUnmount(() => {
   border-radius: 30px;
 }
 
-.land.glass .scr { aspect-ratio: 2400 / 1080; }
-.land .scr img, .land .scr video { object-fit: cover; width: 100%; height: 100%; }
+.land.glass .scr {
+  aspect-ratio: 2400 / 1080;
+}
+.land .scr img,
+.land .scr video {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
 
 .rv-in {
   opacity: 0;
   transform: translateY(48px);
-  transition: opacity .9s ease, transform 1s ease;
+  transition:
+    opacity 0.9s ease,
+    transform 1s ease;
 }
 
 .rv-in.in {
@@ -253,16 +288,39 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hb-row, .stage:before { animation: none; }
-  .rv-in { opacity: 1; transform: none; transition: none; }
+  .hb-row,
+  .stage:before {
+    animation: none;
+  }
+  .rv-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 768px) {
-  .hb-wall { gap: 12px; top: 50%; }
-  .hb-row { gap: 12px; }
-  .hb-row img { border-radius: 10px; width: 170px; height: 96px; }
-  .stage .land.glass { border-radius: 24px; padding: 7px; }
-  .land.glass .scr { border-radius: 17px; }
-  .stage:after { background-size: 30px 30px; }
+  .hb-wall {
+    gap: 12px;
+    top: 50%;
+  }
+  .hb-row {
+    gap: 12px;
+  }
+  .hb-row img {
+    border-radius: 10px;
+    width: 170px;
+    height: 96px;
+  }
+  .stage .land.glass {
+    border-radius: 24px;
+    padding: 7px;
+  }
+  .land.glass .scr {
+    border-radius: 17px;
+  }
+  .stage:after {
+    background-size: 30px 30px;
+  }
 }
 </style>

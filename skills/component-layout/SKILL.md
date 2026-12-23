@@ -10,15 +10,18 @@ description: sketch 项目 app/components 的目录分层与组件分类约定�
 ```
 app/components/
 ├── app/                项目自身调用（依赖 Sketch 数据/品牌，不作展示案例）
-│   ├── CaseCard.vue
-│   ├── CaseShell.vue
+│   ├── case/             # 案例卡片、外壳与拆解文档 wrapper
+│   │   ├── Card.vue
+│   │   ├── Shell.vue
+│   │   └── Study.vue
+│   ├── code/             # 站点级代码块
+│   │   ├── Block.vue
+│   │   └── BlockWindow.vue
 │   ├── GitHubMark.vue
-│   ├── SiteNav.vue
-│   └── SiteTile.vue
+│   └── site/            # 导航与站点卡片
+│       ├── Nav.vue
+│       └── Tile.vue
 ├── common/             通用可复用 / 展示型组件（新增「组件」分类的落位）
-│   ├── CodeBlock.vue   单文件组件平铺
-│   ├── code-block/     多风格代码块组件（目录小写，进前缀，见 component-naming）
-│   │   └── Window.vue  窗口风格 + code group 切换
 │   └── bubble/         多文件组件各占一个目录（目录小写，见 component-naming）
 │       ├── index.vue
 │       └── bubble.css
@@ -44,38 +47,21 @@ app/components/
 
 后续按同一模式扩 `components/<组名>/` 即可，不用改划分规则。组名与 `sites.js` 的 slug 对齐（现为 `gamehub`，不用厂商名 `xiaoji`，粒度过大）。
 
-`common/` 里也放**内部复用件**（不进首页 grid、无详情页）：如 `CodeBlock.vue` 基于 `shiki` 做代码高亮，props 为 `code`（必填）/ `lang`（默认 `css`）/ `theme`（默认 `github-dark`），用 `codeToHtml` 顶层 await 在构建期预渲染（本站纯 SSG，见 `render-mode`），卡片外观统一在组件内。页面里传代码字符串即可，不要各自手写 `<pre>` 或 token 颜色（见 `case-stage`）。
+代码块属于项目自身的展示基础设施，放在 `app/components/app/code/`：`Block.vue` 自动导入为 `<AppCodeBlock />`，`BlockWindow.vue` 为 `<AppCodeBlockWindow />`。两者使用 Shiki 预渲染，供案例、demo 和组件详情页复用；用法见 `case-stage`。
 
 **不要往 `app/components/` 根目录直接放 .vue**：根目录平铺会丢掉分类信息。
 
 **命名与目录粒度**（大小写、单文件平铺 / 多文件建目录 / 需分类分组、自动导入名推导）由 `component-naming` 统一约束，适用于整个 `app/components/`，本文只讲「放哪个分类」。要点：目录名小写 / kebab-case，SFC 文件名 PascalCase；单文件平铺 `<Name>.vue`，多文件才建 `<name>/` + `index.vue`（如 `common/bubble/`）。Nuxt 会把 `index.vue` 命名为**目录名 + 上层分类前缀**：`components/common/bubble/index.vue` → `<CommonBubble />`，与单文件写法同名，加目录不影响调用方。
 
-## 自动导入与组件名
+## 自动导入
 
-Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，不用 `pathPrefix: false`**），前缀本身就是区分：
-
-| 文件 | 模板里写 |
-|---|---|
-| `app/components/app/CaseCard.vue` | `<AppCaseCard />` |
-| `app/components/app/CaseShell.vue` | `<AppCaseShell />` |
-| `app/components/app/GitHubMark.vue` | `<AppGitHubMark />` |
-| `app/components/app/SiteNav.vue` | `<AppSiteNav />` |
-| `app/components/app/SiteTile.vue` | `<AppSiteTile />` |
-| `app/components/common/bubble/index.vue` | `<CommonBubble />` |
-| `app/components/common/CodeBlock.vue` | `<CommonCodeBlock />` |
-| `app/components/common/code-block/Window.vue` | `<CommonCodeBlockWindow />` |
-| `app/components/gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` |
-| `app/components/demos/CodeRain.vue` | `<DemosCodeRain />` |
-| `app/components/demos/PicsumWall.vue` | `<DemosPicsumWall />` |
-| `app/components/demos/CssPatterns.vue` | `<DemosCssPatterns />` |
-
-声明可在 `.nuxt/components.d.ts` 里查（还有对应的 `Lazy*` 名）。显式 import 时路径写全，如 `import GitHubMark from '~/components/app/GitHubMark.vue'`；此时局部名不带前缀。
+Nuxt 默认按子目录生成带前缀的自动导入名；不配置 `components.dirs` 或 `pathPrefix: false`。完整命名表见 [component-naming](/skills/component-naming/skill)。
 
 ## 与案例舞台的边界
 
 - `gamehub/` 与 `demos/` 下的组件是**案例主体**：满屏、居中、无标题，受 `case-stage` 约束，走 `?full=1` 全屏视图与 `cover-capture` 封面链路。
 - `common/` 下的组件是**局部可复用件**（如 `Bubble` 的 `.bubble-stage` 只是带背景的 flex 容器），不占满视口、不受 `case-stage` 约束。它的展示页是**内容页**（标题 + 说明 + 多个预览 + Props），走 `/components/<slug>`，不进全屏视图（见 `fullscreen-view`）。
-- 组件卡的**截图封面链路尚未落地**：`app/data/components.js` 里 `cover` 暂用文字 `'Bubble'`，由 `AppCaseCard` 渲染成渐变文字封面；`cover` 支持图片路径 / 文字 / 空三态（见 `home-card` / `cover-capture`）。
+- 组件卡当前使用文字封面；图片、文字和空三态由 `AppCaseCard` 渲染（见 `home-card`）。
 - `app/` 下的组件是站点外壳的一部分，不算案例内容。
 
 案例页仍只负责引用组件 + `useHead`（外壳外链用 `definePageMeta({ shellLinks })` 声明），外壳由 layout 提供；展示页自己写内容，但外壳依旧由 layout 提供（见 `fullscreen-view`）。
@@ -84,7 +70,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 
 ## 首个展示型组件：Bubble
 
-迁移自 `D:/git/code` 的 `cases/components/bubble/`，落在 `app/components/common/bubble/`（目录名小写，按 `component-naming`），含 `index.vue` + `bubble.css`（组件内 `import './bubble.css'`）。去掉 TS 标注以匹配项目风格（用运行时 `defineProps` + 默认值，`computed` 走 Nuxt 自动导入）；CSS 数值与视觉保持原样，只把实现原理类注释精简成标题式短标签。
+`Bubble` 放在 `app/components/common/bubble/`，由 `index.vue` 和 `bubble.css` 组成；组件用运行时 props 与 CSS 变量定义对外协议。
 
 展示页 `app/pages/components/bubble.vue`：标题 + 一句话说明、两个预览（默认七色 / 自定义尺寸配色）、极简 Props 三行。用自动导入名 `<CommonBubble />` 直接调用，不写 import —— 静态标签是编译期解析，与运行时 `resolveComponent` 的风险无关。
 
@@ -106,7 +92,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 
 1. 按判定标准选子目录；多文件就再建一层 `<组件名>/`，入口 `index.vue`，附带文件同目录（组件内 `import './xxx.css'`）。
 2. 模板里用带目录前缀的自动导入名（`index.vue` 用目录名）；显式 import 则写完整路径。
-3. 是复刻/自有案例主体 → 补 `sites.js` / `demos.js`、案例页、封面（见 `cover-capture`）。是展示型 → 落 `common/<名字>/`，补 `app/data/components.js` 一条、建 `app/pages/components/<slug>.vue` 展示页；`cover` 可传图片路径、文字或留空，截图封面链路待规划。
+3. 是复刻/自有案例主体 → 补 `sites.js` / `demos.js`、案例页、封面（见 `cover-capture`）。是展示型 → 落 `common/<名字>/`，补 `app/data/components.js` 一条、建 `app/pages/components/<slug>.vue` 展示页。
 4. 更新本清单与 `home-card` / `icons` 的现状清单。
 
 ## 踩坑
@@ -118,7 +104,7 @@ Nuxt 默认按子目录给组件名加前缀（**不配置 `components.dirs`，�
 | 想去掉前缀配 `pathPrefix:false` | 会抹掉子目录带来的区分，与「遵循 Nuxt 规范」相悖 | 接受前缀，前缀就是分类标识 |
 | 组名想用 `xiaoji` | 与 `sites.js` slug、`/gamehub/*` 路由、`public/covers/gamehub/` 不同名 | 组名跟站点 slug 走；真有多个 xiaoji 站点再升一层 |
 | 多文件组件散在分类目录里 | `Xxx.vue` 与 `Xxx.css` 平铺，多了分不清归属 | 建 `<组件名>/` 子目录放 `index.vue` + 附带文件；Nuxt 命名仍是 `<分类><组件名>` |
-| 复杂外观写成 UnoCSS shortcut | shortcut 是扁平字符串，几十条声明堆在一起无法维护，还容易触发 UnoCSS 优先级问题 | 抽成组件 + scoped 样式（首页瓷砖外观已抽成 `app/components/app/SiteTile.vue`，用 `<AppSiteTile />`） |
+| 复杂外观写成 UnoCSS shortcut | shortcut 是扁平字符串，几十条声明堆在一起无法维护，还容易触发 UnoCSS 优先级问题 | 抽成组件 + scoped 样式（首页瓷砖外观由 `<AppSiteTile />` 提供） |
 
 ## 验收
 

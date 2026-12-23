@@ -112,7 +112,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 800
 | 命名 | 官网与站点同名；案例与路由末段同名；自有与 demo 的 `slug` 同名 |
 | 截图视口 | 1440 × 900（同为 8:5，缩放不裁切） |
 
-**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `app/components/app/CaseCard.vue` 的 aspect 类、`capture.mjs` 的 resize 参数和本表。
+**比例是全站固定的：8:5（1.6）= 800×500。** 首页卡片 `aspect-ratio: 8/5`、封面 `aspect-ratio: 8/5` 都锁这个值。新案例截图一律压成 800×500，不要改比例——否则封面会被裁切或留空，破坏首页一致性。若真要换比例，必须同时改 `app/components/app/case/Card.vue` 的 aspect 类、`capture.mjs` 的 resize 参数和本表。
 
 封面完整展示（`object-fit: cover` + 容器同比例，不裁切），两行信息条在封面下方的独立区域，不叠加在封面上（见 `home-card`）。
 
@@ -123,8 +123,9 @@ cd "D:/git/sketch"
 npx -y sharp-cli \
   -i public/covers/<slug>.png -o public/covers/<slug>.webp \
   resize 800 500 -f webp -q 80
-rm -f public/covers/<slug>.png
 ```
+
+确认 WebP 输出尺寸和体积后，再清理源 PNG。
 
 ## 4. 注册到首页
 

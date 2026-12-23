@@ -1,15 +1,22 @@
 <script setup>
 // 案例页外壳
-import { Link, Fullscreen, Home, Minimize2 } from '@lucide/vue'
+import { Link, Fullscreen, Home, Minimize2, BookOpen } from '@lucide/vue'
 
 const props = defineProps({
   showShell: { type: Boolean, default: false },
   full: { type: Boolean, default: false },
 })
 const route = useRoute()
+const caseNotesVisible = useState('case-notes-visible', () => false)
+const hasCaseNotes = computed(() => Boolean(route.meta.caseNotes))
 
 // 页面级追加的外链按钮，图标固定为 Link
 const shellLinks = computed(() => route.meta.shellLinks || [])
+
+const toggleCaseNotes = () => {
+  caseNotesVisible.value = !caseNotesVisible.value
+  reveal()
+}
 
 const { visible: chromeVisible, show: showChrome, reset, reveal } = useIdleChrome(1500, () => props.showShell || props.full)
 
@@ -17,6 +24,7 @@ const { visible: chromeVisible, show: showChrome, reset, reveal } = useIdleChrom
 const isFullPath = (p) => /[?&]full=1(?:&|$)/.test(p || '')
 watch(() => route.fullPath, (to, from) => {
   const samePage = to.split('?')[0] === from?.split('?')[0]
+  if (!samePage || isFullPath(to)) caseNotesVisible.value = false
   if (samePage && isFullPath(to) !== isFullPath(from)) reveal()
   else reset()
 })
@@ -61,6 +69,20 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
       >
         <Minimize2 :size="15" :stroke-width="2.4" />
       </NuxtLink>
+
+      <button
+        v-if="hasCaseNotes && !full"
+        key="case-notes"
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
+        :class="caseNotesVisible ? 'border-[#d2ff30]/50 text-[#d2ff30]' : ''"
+        :title="caseNotesVisible ? '返回案例' : '查看拆解'"
+        :aria-label="caseNotesVisible ? '返回案例' : '查看拆解'"
+        :aria-pressed="caseNotesVisible"
+        @click="toggleCaseNotes"
+      >
+        <BookOpen :size="15" :stroke-width="2.2" />
+      </button>
 
       <NuxtLink
         key="home"

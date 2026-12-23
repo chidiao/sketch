@@ -58,14 +58,14 @@ const propRows = [
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">单个代码块</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10 p-6">
-        <CommonCodeBlockWindow :code="singleCode" filename="pattern.css" />
+        <AppCodeBlockWindow :code="singleCode" filename="pattern.css" />
       </div>
     </section>
 
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">Code Group · 点击标签切换</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10 p-6">
-        <CommonCodeBlockWindow :tabs="groupTabs" />
+        <AppCodeBlockWindow :tabs="groupTabs" />
       </div>
     </section>
 

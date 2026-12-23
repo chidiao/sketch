@@ -38,7 +38,7 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 
 | 情况 | 做法 | 本项目例子 |
 |---|---|---|
-| **单文件**（只有一个 `.vue`） | 直接平铺 `<分类>/<Name>.vue`，**不建文件夹** | `common/CodeBlock.vue`、`app/CaseCard.vue`、`demos/CodeRain.vue` |
+| **单文件**（只有一个 `.vue`） | 直接平铺 `<分类>/<Name>.vue`，**不建文件夹** | `app/GitHubMark.vue`、`demos/CodeRain.vue` |
 | **多文件**（`.vue` + `.css` / 图片 / 多个 `.vue`） | 建 `<分类>/<name>/`（小写目录），入口 `index.vue`，附带文件同目录、小写同名放 | `common/bubble/index.vue` + `bubble.css` |
 | **组件太多需再分类**（同类塞满、语义可分） | 加一层小写子目录分组；子目录名**会进组件名前缀** | 如 `gamehub/ui/Xxx.vue` → `<GamehubUiXxx />` |
 | 想分组但**不想改组件名** | 子目录用括号 `(name)`，Nuxt 跳过该段 | `demos/(shared)/Xxx.vue` → `<DemosXxx />` |
@@ -53,17 +53,21 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 
 | 文件 | 组件名 | 推导 |
 |---|---|---|
-| `app/CaseCard.vue` | `<AppCaseCard />` | 分类 `app` + 文件名 |
+| `app/case/Card.vue` | `<AppCaseCard />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/case/Shell.vue` | `<AppCaseShell />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/case/Study.vue` | `<AppCaseStudy />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/site/Nav.vue` | `<AppSiteNav />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/site/Tile.vue` | `<AppSiteTile />` | 分类 + 公共前缀目录 + 组件名 |
 | `app/GitHubMark.vue` | `<AppGitHubMark />` | 分类 + 文件名 |
-| `common/CodeBlock.vue` | `<CommonCodeBlock />` | 分类 + 文件名 |
-| `common/code-block/Window.vue` | `<CommonCodeBlockWindow />` | 分类 + 子目录 + 文件名（`code-block` 目录进前缀，多文件代码块组件放此目录） |
+| `app/code/Block.vue` | `<AppCodeBlock />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/code/BlockWindow.vue` | `<AppCodeBlockWindow />` | 分类 + 公共前缀目录 + 组件名 |
 | `common/bubble/index.vue` | `<CommonBubble />` | 分类 + 目录名（`index.vue` 用目录名，Nuxt 自动 pascalize） |
 | `gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` | 分类 + 文件名 |
 | `demos/CssPatterns.vue` | `<DemosCssPatterns />` | 分类 + 文件名 |
 
 - 重复段去重：`gamehub/GamehubPanel.vue` → `<GamehubPanel />`（不会变 `GamehubGamehubPanel`）。
 - 声明在 `.nuxt/components.d.ts`（含 `Lazy*` 版本），改名/移动后查它确认。
-- 显式 import 写全路径：`import CodeBlock from '~/components/common/CodeBlock.vue'`，此时局部名不带前缀。
+- 显式 import 写全路径；此时局部名不带前缀。
 - 动态组件用 `resolveComponent('CommonBubble')` 或 `import { CommonBubble } from '#components'`，名字必须是字面量字符串。
 
 ## 五、当前组件清单（整改后）
@@ -71,15 +75,18 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 ```
 app/components/
 ├── app/                     # 站点自身 UI 与结构件
-│   ├── CaseCard.vue
-│   ├── CaseShell.vue
+│   ├── case/
+│   │   ├── Card.vue
+│   │   ├── Shell.vue
+│   │   └── Study.vue
+│   ├── code/
+│   │   ├── Block.vue
+│   │   └── BlockWindow.vue
+│   ├── site/
+│   │   ├── Nav.vue
+│   │   └── Tile.vue
 │   ├── GitHubMark.vue
-│   ├── SiteNav.vue
-│   └── SiteTile.vue
 ├── common/                  # 通用可复用 / 展示型
-│   ├── CodeBlock.vue        # 单文件，平铺（shiki 高亮内部复用件）
-│   ├── code-block/          # 多风格代码块组件（目录名小写，进前缀）
-│   │   └── Window.vue       # 窗口风格 + code group 切换
 │   └── bubble/              # 多文件，独占目录（目录名小写）
 │       ├── index.vue
 │       └── bubble.css
@@ -121,7 +128,7 @@ app/components/
 
 ```bash
 find app/components -type f | sort                          # 清单应与第五节一致：目录小写、SFC 文件名 PascalCase
-grep -E 'CommonBubble|CommonCodeBlock' .nuxt/components.d.ts # 改名后自动导入名不变
+grep -E 'CommonBubble|AppCodeBlock' .nuxt/components.d.ts # 确认自动导入名
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/demos/css-patterns
 ```
