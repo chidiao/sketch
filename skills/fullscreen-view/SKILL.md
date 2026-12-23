@@ -102,7 +102,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 ## 外壳：一个组件两种形态
 
-`app/components/app/case/Shell.vue`（`<AppCaseShell />`）按 `full` prop 分支：
+`app/components/app/case/shell/index.vue`（`<AppCaseShell />`）按 `full` prop 分支：
 
 | 视图 | 按钮 | 图标 | 行为 |
 |---|---|---|---|
@@ -138,7 +138,7 @@ definePageMeta({
 })
 ```
 
-- `app/case/Shell.vue` 读 `route.meta.shellLinks`，`v-for` 渲染 `<a target="_blank" rel="noopener noreferrer">`，`:key` 用 `shell-link-${href}`，样式与内置按钮完全一致，`title` / `aria-label` 取 `label`。
+- `app/case/shell/index.vue` 读 `route.meta.shellLinks`，`v-for` 渲染 `<a target="_blank" rel="noopener noreferrer">`，`:key` 用 `shell-link-${href}`，样式与内置按钮完全一致，`title` / `aria-label` 取 `label`。
 - 外壳渲染条件就是 `showShell || full`；`useIdleChrome` 的 enabled 同样用 `showShell || full`。`showShell` 在 layout 里算好（案例页或 `shellLinks` 非空），外壳内不重复推导。
 - **「全屏展示」入口跟着 `showShell` 走**：按钮条件写 `!full && showShell`。全屏是站点级模式，凡展示外壳的页面都给入口；不要再按「是否案例页」区分。
 - 外链按钮在两种视图下都显示（含「返回主页」后：普通视图 3 个、全屏视图 3 个），同样受 idle 显隐与按钮交替动画约束；离场时 `leave-active-class` 的 `absolute` 让它脱离文档流，不挤动容器。

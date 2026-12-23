@@ -7,7 +7,10 @@ import Snap from 'lenis/snap'
 const GESTURE_MIN = 24
 const GESTURE_GAP = 180
 
-export function useSnapScroll(root: MaybeRefOrGetter<HTMLElement | null>) {
+export function useSnapScroll(
+  root: MaybeRefOrGetter<HTMLElement | null>,
+  wrapper?: MaybeRefOrGetter<HTMLElement | undefined>,
+) {
   let lenis: InstanceType<typeof Lenis> | null = null
   let snap: InstanceType<typeof Snap> | null = null
   let detach: (() => void) | null = null
@@ -19,7 +22,9 @@ export function useSnapScroll(root: MaybeRefOrGetter<HTMLElement | null>) {
     let acc = 0
     let lastAt = 0
 
+    const scrollWrapper = toValue(wrapper)
     lenis = new Lenis({
+      ...(scrollWrapper ? { wrapper: scrollWrapper, content: toValue(root)! } : {}),
       autoRaf: true,
       lerp: 0.1,
       smoothKeyboard: true,

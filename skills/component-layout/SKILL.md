@@ -12,10 +12,11 @@ app/components/
 ├── app/                项目自身调用（依赖 Sketch 数据/品牌，不作展示案例）
 │   ├── case/             # 案例卡片、外壳与拆解文档 wrapper
 │   │   ├── Card.vue
-│   │   ├── Shell.vue
+│   │   ├── shell/
+│   │   │   ├── index.vue
+│   │   │   └── index.md
 │   │   └── Study.vue
 │   ├── code/             # 站点级代码块
-│   │   ├── Block.vue
 │   │   └── BlockWindow.vue
 │   ├── GitHubMark.vue
 │   └── site/            # 导航与站点卡片
@@ -32,7 +33,7 @@ app/components/
 │   └── ScrollStage.vue
 └── demos/              自有 demo 案例组
     ├── CodeRain.vue
-    ├── CssPatterns.vue
+    ├── CssBackground.vue
     └── PicsumWall.vue
 ```
 
@@ -47,7 +48,7 @@ app/components/
 
 后续按同一模式扩 `components/<组名>/` 即可，不用改划分规则。组名与 `sites.js` 的 slug 对齐（现为 `gamehub`，不用厂商名 `xiaoji`，粒度过大）。
 
-代码块属于项目自身的展示基础设施，放在 `app/components/app/code/`：`Block.vue` 自动导入为 `<AppCodeBlock />`，`BlockWindow.vue` 为 `<AppCodeBlockWindow />`。两者使用 Shiki 预渲染，供案例、demo 和组件详情页复用；用法见 `case-stage`。
+代码块属于项目自身的展示基础设施，放在 `app/components/app/code/`：`BlockWindow.vue` 自动导入为 `<AppCodeBlockWindow />`。组件使用 Shiki 预渲染，供案例、demo 和组件详情页复用；用法见 `case-stage`。
 
 **不要往 `app/components/` 根目录直接放 .vue**：根目录平铺会丢掉分类信息。
 
@@ -115,4 +116,4 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
 curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/components/bubble?full=1"   # 200 但仍是内容页
 ```
 
-应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` / `DemosCssPatterns` 等声明；首页、6 个案例页、组件展示页均 `200`。组件展示页是内容页，不提供「进入全屏」入口（但 `?full=1` 仍会隐藏导航栏）。
+应能看到 `AppCaseCard` / `CommonBubble` / `Gamehub*` / `DemosCodeRain` / `DemosPicsumWall` / `DemosCssBackground` 等声明；首页、6 个案例页、组件展示页均 `200`。组件展示页是内容页，不提供「进入全屏」入口（但 `?full=1` 仍会隐藏导航栏）。

@@ -9,6 +9,8 @@ const props = defineProps({
 const route = useRoute()
 const caseNotesVisible = useState('case-notes-visible', () => false)
 const hasCaseNotes = computed(() => Boolean(route.meta.caseNotes))
+const notesMode = computed(() => route.meta.caseNotesMode || 'inline')
+const caseNotesPath = computed(() => `/case-notes${route.path}`)
 
 // 页面级追加的外链按钮，图标固定为 Link
 const shellLinks = computed(() => route.meta.shellLinks || [])
@@ -70,8 +72,21 @@ const fullTo = computed(() => ({ path: route.path, query: { ...route.query, full
         <Minimize2 :size="15" :stroke-width="2.4" />
       </NuxtLink>
 
+      <a
+        v-if="hasCaseNotes && notesMode === 'new-tab' && !full"
+        key="case-notes-new-tab"
+        :href="caseNotesPath"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"
+        title="新标签页打开拆解"
+        aria-label="新标签页打开拆解"
+      >
+        <BookOpen :size="15" :stroke-width="2.2" />
+      </a>
+
       <button
-        v-if="hasCaseNotes && !full"
+        v-if="hasCaseNotes && notesMode !== 'new-tab' && !full"
         key="case-notes"
         type="button"
         class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/14 bg-[#0b0c0e]/70 text-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:border-[#d2ff30]/50 hover:text-[#d2ff30]"

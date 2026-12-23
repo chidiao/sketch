@@ -25,16 +25,16 @@ export const demos = [
     to: '/demos/picsum',
   },
   {
-    slug: 'css-patterns',
-    title: 'CSS 背景图案',
-    label: 'CSS 背景图案',
-    short: '纯 CSS 平铺纹理',
-    desc: '棋盘格、圆点、斜纹、网格等纯 CSS 背景，逐屏展示核心代码',
-    cover: '/covers/demos/css-patterns.webp',
+    slug: 'css-background',
+    title: 'CSS 背景',
+    label: 'CSS 背景',
+    short: '纯 CSS 背景效果',
+    desc: '光晕、棋盘格、圆点、斜纹等纯 CSS 背景，逐屏展示核心代码',
+    cover: '/covers/demos/css-background.webp',
     hue: ['#d2ff30', '#f472b6'],
     kind: '视觉',
     tags: ['Vue 3', 'CSS', 'Lenis'],
-    to: '/demos/css-patterns',
+    to: '/demos/css-background',
   },
 ]
 

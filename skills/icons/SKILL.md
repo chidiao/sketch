@@ -56,7 +56,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 | 位置 | 图标 |
 |---|---|
 | `app/components/app/site/Nav.vue` | `Home` `Layers` `PenLine` `Boxes` `BookOpen`（导航）、`GitHubMark`（导航末尾外链）、`Menu` `X`（小屏折叠） |
-| `app/components/app/case/Shell.vue` | `Fullscreen`（进入全屏）、`Minimize2`（退出全屏）、`BookOpen`（切换案例拆解文档）、`Home`（返回主页）、`Link`（页面 `shellLinks` 外链按钮，图标固定） |
+| `app/components/app/case/shell/index.vue` | `Fullscreen`（进入全屏）、`Minimize2`（退出全屏）、`BookOpen`（切换案例拆解文档）、`Home`（返回主页）、`Link`（页面 `shellLinks` 外链按钮，图标固定） |
 | `app/components/app/GitHubMark.vue` | GitHub 品牌标（唯一内联 SVG 例外） |
 | `app/pages/index.vue` | `Sparkles`（hero 标签） |
 | `app/components/app/case/Card.vue` | `ArrowUpRight`（官网外链卡，第一行右侧弱色提示） |

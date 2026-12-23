@@ -4,21 +4,31 @@ const props = defineProps({
 })
 
 const route = useRoute()
+const notesMode = computed(() => route.meta.caseNotesMode || 'inline')
 const docPath = computed(() => `/case-notes${route.path}`)
 const visible = useState('case-notes-visible', () => false)
+const stageScroller = useTemplateRef('stage-scroller')
+const getScrollWrapper = () => stageScroller.value ?? undefined
 const { data: doc } = await useAsyncData(() => `case-note-${docPath.value}`, () =>
-  queryCollection('caseNotes').path(docPath.value).first(),
+  notesMode.value === 'inline' ? queryCollection('caseNotes').path(docPath.value).first() : null,
 )
 
-if (!doc.value) {
+if (notesMode.value === 'inline' && !doc.value) {
   throw createError({ statusCode: 404, statusMessage: '案例拆解文档不存在' })
 }
 </script>
 
 <template>
-  <div class="case-study" :class="[`case-study--${layout}`, { 'case-study--visible': visible }]">
-    <section class="case-study__stage">
-      <slot />
+  <slot v-if="notesMode === 'new-tab'" />
+  <div v-else class="case-study" :class="[`case-study--${layout}`, { 'case-study--visible': visible }]">
+    <section
+      ref="stage-scroller"
+      class="case-study__stage"
+      role="region"
+      aria-label="案例舞台"
+      tabindex="0"
+    >
+      <slot :scroll-wrapper="getScrollWrapper" />
     </section>
     <article
       class="case-study__doc prose prose-invert max-w-none"
@@ -44,8 +54,13 @@ if (!doc.value) {
 .case-study__stage {
   min-width: 0;
   min-height: 0;
-  height: 100vh;
-  overflow: hidden;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff38 transparent;
 }
 
 .case-study__doc {
@@ -63,14 +78,17 @@ if (!doc.value) {
   transition: opacity 260ms ease, transform 260ms ease;
 }
 
+.case-study__stage::-webkit-scrollbar,
 .case-study__doc::-webkit-scrollbar {
   width: 8px;
 }
 
+.case-study__stage::-webkit-scrollbar-track,
 .case-study__doc::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.case-study__stage::-webkit-scrollbar-thumb,
 .case-study__doc::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
@@ -78,6 +96,7 @@ if (!doc.value) {
   background-clip: padding-box;
 }
 
+.case-study__stage::-webkit-scrollbar-thumb:hover,
 .case-study__doc::-webkit-scrollbar-thumb:hover {
   background: #d2ff3080;
   background-clip: padding-box;

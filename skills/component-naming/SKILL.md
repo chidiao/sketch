@@ -39,11 +39,15 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 | 情况 | 做法 | 本项目例子 |
 |---|---|---|
 | **单文件**（只有一个 `.vue`） | 直接平铺 `<分类>/<Name>.vue`，**不建文件夹** | `app/GitHubMark.vue`、`demos/CodeRain.vue` |
-| **多文件**（`.vue` + `.css` / 图片 / 多个 `.vue`） | 建 `<分类>/<name>/`（小写目录），入口 `index.vue`，附带文件同目录、小写同名放 | `common/bubble/index.vue` + `bubble.css` |
-| **组件太多需再分类**（同类塞满、语义可分） | 加一层小写子目录分组；子目录名**会进组件名前缀** | 如 `gamehub/ui/Xxx.vue` → `<GamehubUiXxx />` |
+| **多个组件共享公共前缀** | 先按前缀建小写分组目录，文件名只写组件差异部分 | `app/case/Card.vue` → `<AppCaseCard />` |
+| **单个组件需要附属资源或维护文档** | 在前缀组内再建该组件目录，主 SFC 用 `index.vue`，资源与内部说明放同目录 | `app/case/shell/index.vue` + `index.md` |
+| **通用多文件组件** | 建 `<分类>/<name>/`，入口 `index.vue`，附属文件与其同目录 | `common/bubble/index.vue` + `bubble.css` |
+| **组件组需要再细分** | 增加小写目录层级；目录名会进入自动导入名 | `gamehub/ui/Xxx.vue` → `<GamehubUiXxx />` |
 | 想分组但**不想改组件名** | 子目录用括号 `(name)`，Nuxt 跳过该段 | `demos/(shared)/Xxx.vue` → `<DemosXxx />` |
 
-判定顺序：**先看是不是单文件 → 是就平铺；不是就建同名小写目录 → 再问是否多到要分组 → 要分组且不想改名字就用括号目录。**
+判定顺序：先按公共前缀分组；组件本身不需要资源或维护文档就直接平铺在组里，需要时才为该组件再建目录。无公共前缀的单文件组件直接平铺。
+
+同目录 `index.md` 可记录复杂组件的内部维护约定，不属于 Nuxt Content 页面。**不要主动为组件新建维护文档**；用户明确要求或确认后才创建。文档已存在时，随对应组件实现的变更同步维护其准确性，无需另行确认。
 
 > Vue 指南不推荐「按父组件名嵌套子目录装多个小组件」（`TodoList/Item/Button.vue` 这类），会造成大量同名文件、加深层级。本项目同理：只有**真的带附带资源**或**明确需要分组**才建目录，不要为了"整齐"给每个组件套壳。
 
@@ -54,16 +58,15 @@ description: sketch 项目 app/components 全目录的命名与目录粒度规�
 | 文件 | 组件名 | 推导 |
 |---|---|---|
 | `app/case/Card.vue` | `<AppCaseCard />` | 分类 + 公共前缀目录 + 组件名 |
-| `app/case/Shell.vue` | `<AppCaseShell />` | 分类 + 公共前缀目录 + 组件名 |
+| `app/case/shell/index.vue` | `<AppCaseShell />` | 分类 + 公共前缀目录 + 组件目录 |
 | `app/case/Study.vue` | `<AppCaseStudy />` | 分类 + 公共前缀目录 + 组件名 |
 | `app/site/Nav.vue` | `<AppSiteNav />` | 分类 + 公共前缀目录 + 组件名 |
 | `app/site/Tile.vue` | `<AppSiteTile />` | 分类 + 公共前缀目录 + 组件名 |
 | `app/GitHubMark.vue` | `<AppGitHubMark />` | 分类 + 文件名 |
-| `app/code/Block.vue` | `<AppCodeBlock />` | 分类 + 公共前缀目录 + 组件名 |
 | `app/code/BlockWindow.vue` | `<AppCodeBlockWindow />` | 分类 + 公共前缀目录 + 组件名 |
 | `common/bubble/index.vue` | `<CommonBubble />` | 分类 + 目录名（`index.vue` 用目录名，Nuxt 自动 pascalize） |
 | `gamehub/CompatPanel.vue` | `<GamehubCompatPanel />` | 分类 + 文件名 |
-| `demos/CssPatterns.vue` | `<DemosCssPatterns />` | 分类 + 文件名 |
+| `demos/CssBackground.vue` | `<DemosCssBackground />` | 分类 + 文件名 |
 
 - 重复段去重：`gamehub/GamehubPanel.vue` → `<GamehubPanel />`（不会变 `GamehubGamehubPanel`）。
 - 声明在 `.nuxt/components.d.ts`（含 `Lazy*` 版本），改名/移动后查它确认。
@@ -77,10 +80,11 @@ app/components/
 ├── app/                     # 站点自身 UI 与结构件
 │   ├── case/
 │   │   ├── Card.vue
-│   │   ├── Shell.vue
+│   │   ├── shell/
+│   │   │   ├── index.vue
+│   │   │   └── index.md
 │   │   └── Study.vue
 │   ├── code/
-│   │   ├── Block.vue
 │   │   └── BlockWindow.vue
 │   ├── site/
 │   │   ├── Nav.vue
@@ -97,7 +101,7 @@ app/components/
 │   └── ScrollStage.vue
 └── demos/                   # 自有 demo 案例组
     ├── CodeRain.vue
-    ├── CssPatterns.vue
+    ├── CssBackground.vue
     └── PicsumWall.vue
 ```
 
@@ -130,7 +134,7 @@ app/components/
 find app/components -type f | sort                          # 清单应与第五节一致：目录小写、SFC 文件名 PascalCase
 grep -E 'CommonBubble|AppCodeBlock' .nuxt/components.d.ts # 确认自动导入名
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/demos/css-patterns
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/demos/css-background
 ```
 
 组件名应保持不变、相关页均 `200`、Bubble 样式正常加载。

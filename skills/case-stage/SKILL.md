@@ -13,9 +13,10 @@ description: Sketch 案例舞台、拆解文档和多屏 demo 约定。新增或
 
 - **文档内容由用户主导。** 不因实现任务、源码调整或上下文里出现相关信息而主动新建、补写、改写或整理拆解文档。只有用户明确要求总结、写入或修改某部分内容（含同义表达），或先询问并得到用户确认后，才编辑对应 `index.md`。
 - 页面使用 `app/pages/<group>/<slug>/index.vue`，同目录添加 `index.md`。
-- 页面用 `<AppCaseStudy layout="horizontal|vertical">` 包裹现有舞台；wrapper 按当前路由读取 Markdown。外壳按钮控制文档显示。
-- 默认和 `?full=1` 只显示舞台；文档模式按 prop 显示左右或上下布局，窄屏堆叠。
-- Markdown 使用带语言标记的 fenced code block；页面示例需展示代码时用 `<AppCodeBlock />` 或 `<AppCodeBlockWindow />`，不要手写 Shiki HTML。
+- 默认页内模式：页面用 `<AppCaseStudy layout="horizontal|vertical">` 包裹现有舞台；wrapper 按当前路由读取 Markdown。视口保持一屏高，舞台与文档各自滚动；外壳按钮控制文档显示。
+- 对依赖 `window` 滚动或不适合嵌入滚动容器的案例，可在 `definePageMeta` 中设置 `caseNotesMode: 'new-tab'`。`AppCaseStudy` 此时透传舞台，不创建独立滚动面板；外壳按钮以新标签打开 `/case-notes/<案例路由>`。
+- 默认和 `?full=1` 只显示舞台；舞台栏始终可滚动，打开文档后按 prop 显示左右或上下独立滚动布局，窄屏堆叠。
+- Markdown 使用带语言标记的 fenced code block；页面示例展示代码时用 `<AppCodeBlockWindow />`，不要手写 Shiki HTML。
 
 ## 舞台布局
 
@@ -26,11 +27,11 @@ description: Sketch 案例舞台、拆解文档和多屏 demo 约定。新增或
 
 ## 多屏吸附案例
 
-`gamehub/ScrollStage.vue` 和 `demos/CssPatterns.vue` 使用共享 `useSnapScroll`：页面手写每屏 DOM，根节点用 `useTemplateRef('stage')`，composable 在 `onMounted` 查询 `.screen`。多屏根容器不加 `pt-nav`，每屏至少 `100vh`。
+`gamehub/ScrollStage.vue` 和 `demos/CssBackground.vue` 使用共享 `useSnapScroll`：页面手写每屏 DOM，根节点用 `useTemplateRef('stage')`，composable 在 `onMounted` 查询 `.screen`。多屏根容器不加 `pt-nav`，每屏至少 `100vh`；Lenis 默认以 window 为滚动载体。
 
 - 每屏差异放在 CSS 主题类；结构和滚动机制留在公共样式中。按机制与主题内容拆成两个 `<style scoped>` 块。
 - Lenis snap 使用 `duration` + `easing`，避免只靠 `lerp` 导致吸附锁迟迟不释放；销毁顺序为 `detach()`、`snap.destroy()`、`lenis.destroy()`。
-- 需要代码展示时用 `AppCodeBlock`。传入完整、有效的代码片段，让 Shiki 能按语言语法高亮。
+- 需要代码展示时用 `AppCodeBlockWindow`。传入完整、有效的代码片段，让 Shiki 能按语言语法高亮。
 
 ## 验收
 
