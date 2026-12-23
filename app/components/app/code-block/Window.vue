@@ -5,7 +5,7 @@ import { codeToHtml } from 'shiki'
 const props = defineProps({
   code: { type: String, default: '' },
   lang: { type: String, default: 'css' },
-  theme: { type: String, default: 'github-dark' },
+  codeTheme: { type: String, default: 'github-dark' },
   filename: { type: String, default: 'style.css' },
   tabs: { type: Array, default: () => [] },
 })
@@ -16,12 +16,12 @@ const items = props.tabs.length
       label: t.label || t.filename || 'untitled',
       code: t.code,
       lang: t.lang || props.lang,
-      theme: t.theme || props.theme,
+      codeTheme: t.codeTheme || props.codeTheme,
     }))
-  : [{ label: props.filename, code: props.code, lang: props.lang, theme: props.theme }]
+  : [{ label: props.filename, code: props.code, lang: props.lang, codeTheme: props.codeTheme }]
 
 const htmls = await Promise.all(
-  items.map((it) => codeToHtml(it.code, { lang: it.lang, theme: it.theme }))
+  items.map((it) => codeToHtml(it.code, { lang: it.lang, theme: it.codeTheme }))
 )
 
 const active = ref(0)

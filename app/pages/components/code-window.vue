@@ -40,9 +40,9 @@ card.addEventListener('click', () => {
 const propRows = [
   { name: 'code', type: 'string', def: "''", desc: '单个模式的代码字符串' },
   { name: 'filename', type: 'string', def: "'style.css'", desc: '单个模式的标签文字' },
-  { name: 'tabs', type: '{ label, code, lang?, theme? }[]', def: '[]', desc: '传入则切换为 code group 模式' },
+  { name: 'tabs', type: '{ label, code, lang?, codeTheme? }[]', def: '[]', desc: '传入则切换为 code group 模式' },
   { name: 'lang', type: 'string', def: "'css'", desc: '默认语言，tab 未指定时沿用' },
-  { name: 'theme', type: 'string', def: "'github-dark'", desc: 'Shiki 主题，tab 未指定时沿用' }
+  { name: 'codeTheme', type: 'string', def: "'github-dark'", desc: 'Shiki 配色主题，tab 未指定时沿用' }
 ]
 </script>
 
@@ -58,14 +58,14 @@ const propRows = [
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">单个代码块</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10 p-6">
-        <AppCodeBlockWindow :code="singleCode" filename="pattern.css" />
+        <AppCodeBlock :code="singleCode" filename="pattern.css" />
       </div>
     </section>
 
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">Code Group · 点击标签切换</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10 p-6">
-        <AppCodeBlockWindow :tabs="groupTabs" />
+        <AppCodeBlock :tabs="groupTabs" />
       </div>
     </section>
 

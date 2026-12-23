@@ -25,14 +25,14 @@ const customColors = [
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">默认七色</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10">
-        <CommonBubble />
+        <UiBubble />
       </div>
     </section>
 
     <section class="mt-9">
       <h2 class="m-0 mb-4 text-[13px] font-semibold text-white/70">自定义尺寸与配色</h2>
       <div class="overflow-hidden rounded-[14px] border border-white/10">
-        <CommonBubble :size="96" :gap="20" :colors="customColors" />
+        <UiBubble :size="96" :gap="20" :colors="customColors" />
       </div>
     </section>
 

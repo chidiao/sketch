@@ -21,8 +21,7 @@ Sketch 收录界面复刻、交互 demo、展示型组件和拆解笔记。技�
 
 | 任务 | Skill |
 |---|---|
-| 判断组件放在哪一层 | [component-layout](/skills/component-layout/skill) |
-| 组件命名、目录粒度、自动导入名 | [component-naming](/skills/component-naming/skill) |
+| 页面与组件归属、目录分层、命名与自动导入名 | [components](/skills/components/skill) |
 | 新增或调整首页卡片 | [home-card](/skills/home-card/skill) |
 | 截取或处理封面 | [cover-capture](/skills/cover-capture/skill) |
 | 案例舞台、多屏 demo、案例拆解文档 | [case-stage](/skills/case-stage/skill) |
@@ -33,8 +32,10 @@ Sketch 收录界面复刻、交互 demo、展示型组件和拆解笔记。技�
 ## 常用约定
 
 - 案例舞台保持主体优先；只有需要拆解文档的案例才采用 `AppCaseStudy` 和同目录 `index.md`。
+- 一屏展示完的案例想在同一页翻页展示多个，用 `AppCaseSnapDeck` + `AppCaseSnapDeckScreen` 容器（独立 hook `useSnapDeck.ts` 在同目录）；原长屏案例（如 `/gamehub/scroll` 原型）不套它，由 page 自行决定是否采用。
 - 拆解文档是用户主导的笔记；没有明确写入要求或确认时，不主动创建、补充或整理文档内容（见 `case-stage`）。
-- 组件维护说明不主动新建；文档已存在时随对应组件变更同步维护，无需另行确认。内部说明不进入网站文档路由（见 `component-naming`）。
+- 组件维护说明不主动新建；文档已存在时随对应组件变更同步维护，无需另行确认。内部说明不进入网站文档路由（见 `components`）。
+- 页面与组件目录/命名强对应：案例与 demo 单组件平铺在页面组目录、不建文件夹，同页多组件则建与路由末段同名的页目录（主组件 `index.vue`）；`/components/*` 的展示组件落 `ui/`；站点级组件按级别放 `app/`、`common/`（见 `components`）。
 - 组件目录小写，SFC 使用 PascalCase；自动导入名按目录前缀生成。
 - 首页封面为 800×500 WebP；已有图片或文字封面不主动替换，空封面才补。
 - 项目 UI 图标用 `@lucide/vue`；复刻主体优先沿用原站素材。

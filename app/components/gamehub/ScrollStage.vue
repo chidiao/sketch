@@ -39,7 +39,7 @@ useSnapScroll(stage)
 </template>
 
 <style scoped>
-/* 滚动舞台机制：容器 / 单屏 / 彩色光晕（同 CompatPanel 的 vc-bg 手法） */
+/* 滚动舞台机制：容器 / 单屏 / 彩色光晕（同 compat/index.vue 的 vc-bg 手法） */
 .stage {
   position: relative;
   min-height: 100vh;

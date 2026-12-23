@@ -10,7 +10,7 @@ description: sketch 项目图标使用约定。项目自身 UI 一律用 @lucide
 | 范围 | 用什么 | 原因 |
 |---|---|---|
 | 项目自身外壳：导航、返回、全屏入口、文档 sidebar、站点页按钮/列表、首页 hero | `@lucide/vue` 具名组件 | 风格统一、矢量、随字号与 `currentColor` 变化 |
-| 复刻案例内部（如 `CompatPanel.vue` / `ReviewsPanel.vue`） | **优先用原站图标/素材**（原站 svg、webp、图标字体、CSS 图形） | 复刻的目标是还原，替换成 lucide 会失真 |
+| 复刻案例内部（如 `compat/index.vue` / `ReviewsPanel.vue`） | **优先用原站图标/素材**（原站 svg、webp、图标字体、CSS 图形） | 复刻的目标是还原，替换成 lucide 会失真 |
 
 自有 demo 内部也用 lucide（没有原站素材可沿用）。
 
@@ -29,7 +29,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 </template>
 ```
 
-- lucide 图标不是 `app/components/` 下的自动导入组件，**必须显式 import**；数据里存图标时用 `<component :is="item.icon">`。组件目录分层与前缀见 `component-layout`。
+- lucide 图标不是 `app/components/` 下的自动导入组件，**必须显式 import**；数据里存图标时用 `<component :is="item.icon">`。组件目录分层与前缀见 `components`。
 - 尺寸约定：导航 14、按钮/链接 13、列表尾部箭头 17；`stroke-width` 统一 1.8（装饰性小图标 1.6）。**纯图标按钮例外**：折叠按钮 17/`2`、案例页全屏入口 15/`2.4`，都是 `h-9 w-9 rounded-[10px]` 圆角矩形，小尺寸细线看不清所以加粗。
 
 ## 折叠按钮（汉堡菜单 / disclosure button）
@@ -68,4 +68,4 @@ import { Home, Fullscreen } from '@lucide/vue'
 
 站点页不设「返回首页」链接：导航里的「首页」已经承担这个入口。列表尾部图标用 `h-8 w-8 rounded-full border` 徽章包一层，hover 时边框转品牌绿（`group-hover:border-[#d2ff30]/45`）。
 
-复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`CompatPanel.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。
+复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`compat/index.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。

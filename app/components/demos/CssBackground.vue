@@ -1,10 +1,6 @@
 <script setup>
-// CSS 背景效果：滚动引擎见 useSnapScroll，代码高亮见 AppCodeBlockWindow
+// CSS 背景效果：多屏翻页交给 AppCaseSnapDeck，代码高亮见 AppCodeBlock
 // 首屏用渐变光晕与标题，其余屏逐屏展示背景效果和核心代码
-const stage = useTemplateRef('stage')
-useSnapScroll(stage)
-
-// 代码内容作为数据传给高亮组件，配色图案仍在第二个 style 块
 const gridCode = `.grid {
   background-color: #10121a;
   background-image:
@@ -87,78 +83,63 @@ const glowCyanCode = `.glow {
 </script>
 
 <template>
-  <div ref="stage" class="stage">
+  <AppCaseSnapDeck>
     <!-- 封面屏：格子背景 + 渐变大标题，便于后续 ?full=1 截取封面 -->
-    <section class="screen">
-      <div class="pattern pattern-grid" aria-hidden="true" />
+    <AppCaseSnapDeckScreen>
+      <div class="pattern pattern-grid pattern-grid-cover" aria-hidden="true" />
       <div class="glow-field" aria-hidden="true">
         <span class="glow glow-lime" />
         <span class="glow glow-violet" />
         <span class="glow glow-cyan" />
       </div>
       <h1 class="cover-title">CSS 背景</h1>
-    </section>
+    </AppCaseSnapDeckScreen>
 
     <!-- 格子背景 + 核心代码 -->
-    <section class="screen">
+    <AppCaseSnapDeckScreen>
       <div class="pattern pattern-grid" aria-hidden="true" />
-      <AppCodeBlockWindow :code="gridCode" filename="grid.css" />
-    </section>
+      <AppCodeBlock :code="gridCode" filename="grid.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen">
+    <AppCaseSnapDeckScreen>
       <div class="pattern pattern-dots" aria-hidden="true" />
-      <AppCodeBlockWindow :code="dotsCode" filename="dots.css" />
-    </section>
+      <AppCodeBlock :code="dotsCode" filename="dots.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen">
+    <AppCaseSnapDeckScreen>
       <div class="pattern pattern-stripes" aria-hidden="true" />
-      <AppCodeBlockWindow :code="stripesCode" filename="stripes.css" />
-    </section>
+      <AppCodeBlock :code="stripesCode" filename="stripes.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen">
+    <AppCaseSnapDeckScreen>
       <div class="pattern pattern-fish" aria-hidden="true" />
-      <AppCodeBlockWindow :code="fishCode" filename="fish-scale.css" />
-    </section>
+      <AppCodeBlock :code="fishCode" filename="fish-scale.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen">
+    <AppCaseSnapDeckScreen>
       <div class="pattern pattern-circles" aria-hidden="true" />
-      <AppCodeBlockWindow :code="circlesCode" filename="circles.css" />
-    </section>
+      <AppCodeBlock :code="circlesCode" filename="circles.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen glow-screen">
+    <AppCaseSnapDeckScreen class="glow-screen">
       <div class="glow-backdrop glow-backdrop-lime" aria-hidden="true" />
-      <AppCodeBlockWindow :code="glowLimeCode" filename="glow-lime.css" />
-    </section>
+      <AppCodeBlock :code="glowLimeCode" filename="glow-lime.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen glow-screen">
+    <AppCaseSnapDeckScreen class="glow-screen">
       <div class="glow-backdrop glow-backdrop-violet" aria-hidden="true" />
-      <AppCodeBlockWindow :code="glowVioletCode" filename="glow-violet.css" />
-    </section>
+      <AppCodeBlock :code="glowVioletCode" filename="glow-violet.css" />
+    </AppCaseSnapDeckScreen>
 
-    <section class="screen glow-screen">
+    <AppCaseSnapDeckScreen class="glow-screen">
       <div class="glow-backdrop glow-backdrop-cyan" aria-hidden="true" />
-      <AppCodeBlockWindow :code="glowCyanCode" filename="glow-cyan.css" />
-    </section>
-  </div>
+      <AppCodeBlock :code="glowCyanCode" filename="glow-cyan.css" />
+    </AppCaseSnapDeckScreen>
+  </AppCaseSnapDeck>
 </template>
 
 <style scoped>
-/* 滚动舞台机制：容器 / 单屏 / 封面标题，与具体图案无关 */
-.stage {
-  position: relative;
-  min-height: 100vh;
-  background: #0b0c0e;
-}
-
-.screen {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  min-height: 100vh;
-}
-
+/* 封面标题与光晕动画，与滚动机制无关 */
 .pattern {
   position: absolute;
   inset: 0;
@@ -239,6 +220,10 @@ const glowCyanCode = `.glow {
   background-size: 36px 36px;
 }
 
+.pattern-grid-cover {
+  background-size: 48px 48px;
+}
+
 .pattern-dots {
   background-color: #10121a;
   background-image: radial-gradient(circle, #d2ff3055 2px, transparent 2px);
@@ -305,7 +290,4 @@ const glowCyanCode = `.glow {
 @media (prefers-reduced-motion: reduce) {
   .glow-backdrop { animation: none; }
 }
-
-/* 封面屏与第二屏同为格子背景 */
-.screen:first-child .pattern-grid { background-size: 48px 48px; }
 </style>
