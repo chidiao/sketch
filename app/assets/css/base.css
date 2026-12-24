@@ -1,39 +1,8 @@
+/* 基础 reset 与全站底色、字体栈 */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-/* 注册成可过渡的长度：全屏切换时顶部占位跟着导航栏一起收回 */
-@property --nav-h {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 56px;
-}
-
-:root {
-  --nav-h: 56px;
-  transition: --nav-h 420ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* 全屏模式（?full=1）：顶部占位归零 */
-html.is-full {
-  --nav-h: 0px;
-}
-
-/* 导航栏：渐隐 + 上滑收起；留在 DOM 里，保证两种模式结构一致（不触发 hydration mismatch） */
-.site-nav {
-  transition:
-    opacity 420ms cubic-bezier(0.4, 0, 0.2, 1),
-    transform 420ms cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 420ms;
-}
-
-html.is-full .site-nav {
-  opacity: 0;
-  transform: translate3d(0, -100%, 0);
-  visibility: hidden;
-  pointer-events: none;
 }
 
 html,
@@ -48,26 +17,4 @@ body {
 a {
   color: inherit;
   text-decoration: none;
-}
-
-/* Lenis 平滑滚动 */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }

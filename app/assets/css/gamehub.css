@@ -1,0 +1,13 @@
+/* 站点风格：gamehub（gamehub.xiaoji.com）
+ * 全站字体栈与渲染对齐原站；命名与 sites.js 的 slug、/gamehub/* 页面与组件前缀保持一致。
+ * 要换其它站点风格：
+ *   1. 新建 <站点-slug>.css
+ *   2. 在 index.css 里把最后一条 import 换成新文件（保持在最末，覆盖 base.css 的字体栈）
+ *   3. 当前生效的站点风格，看 index.css 最后一条 import 即可
+ */
+html,
+body {
+  font-family: Roboto, "Noto Sans SC", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,8 +1,10 @@
-import { defineConfig, presetTypography, presetWind4 } from 'unocss'
+import { defineConfig, presetIcons, presetTypography, presetWind4 } from 'unocss'
 
 export default defineConfig({
   presets: [
     presetWind4(),
+    // 快速简化原型可用纯 CSS 类名渲染 lucide（i-lucide-*），图标集为 @iconify-json/lucide
+    presetIcons(),
     presetTypography({
       cssExtend: {
         a: { color: '#d2ff30', 'text-decoration': 'none' },

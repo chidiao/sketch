@@ -10,10 +10,10 @@ export const sites = [
     intro: '游戏兼容性查询平台的首页交互，含机型弹层、游戏卡入场与数字滚动。',
     cases: [
       {
-        title: 'compat 右侧动画',
+        title: '时间轴状态动画',
         label: '界面演示动画',
-        desc: '机型弹层上滑 + 游戏卡交错淡入 + 数字补间',
-        to: '/gamehub/compat',
+        desc: 'compat 与 import 右侧演示 + 三幕最小版 · 时间轴切状态类 + CSS 过渡',
+        to: '/gamehub/timeline',
         cover: '/covers/gamehub/compat.webp',
         hue: ['#F97316', '#7C3AED'],
         tags: ['Vue 3', 'Nuxt 4', 'Web Animation']

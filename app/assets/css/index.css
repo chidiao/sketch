@@ -1,0 +1,8 @@
+/* 全局样式入口；nuxt.config.ts 只需引入本文件。
+ * 顺序即层叠顺序：基础 → 站点功能区 → 第三方 → 站点主题（主题放最后覆盖字体等）。
+ * 换站点主题时，替换最后一条 import 即可。
+ */
+@import './base.css';
+@import './site.css';
+@import './lenis.css';
+@import './gamehub.css';

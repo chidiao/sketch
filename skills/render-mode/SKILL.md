@@ -10,7 +10,7 @@ description: Sketch 的 Nuxt 渲染与预渲染约定。涉及构建、数据获
 ## 当前配置
 
 - `pnpm build` / `pnpm generate`：`nuxt generate`。
-- `nuxt.config.ts`：`prerender.crawlLinks: true`；当前 `routeRules` 仅用于重定向。
+- `nuxt.config.ts`：`prerender.crawlLinks: true`；当前未配置 `routeRules`。
 - 新页面需从站内链接可达，或加入显式预渲染路由，否则静态构建可能不产出页面。
 - 内容与 `useAsyncData` 在构建期生成，修改后需重新构建部署。
 

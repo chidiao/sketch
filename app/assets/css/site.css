@@ -1,0 +1,33 @@
+/* 站点自身功能样式：导航栏与 ?full=1 全屏切换 */
+
+/* 注册成可过渡的长度：全屏切换时顶部占位跟着导航栏一起收回 */
+@property --nav-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 56px;
+}
+
+:root {
+  --nav-h: 56px;
+  transition: --nav-h 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 全屏模式（?full=1）：顶部占位归零 */
+html.is-full {
+  --nav-h: 0px;
+}
+
+/* 导航栏：渐隐 + 上滑收起；留在 DOM 里，保证两种模式结构一致（不触发 hydration mismatch） */
+.site-nav {
+  transition:
+    opacity 420ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 420ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 420ms;
+}
+
+html.is-full .site-nav {
+  opacity: 0;
+  transform: translate3d(0, -100%, 0);
+  visibility: hidden;
+  pointer-events: none;
+}

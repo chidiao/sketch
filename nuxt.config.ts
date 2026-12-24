@@ -13,10 +13,7 @@ export default defineNuxtConfig({
   prerender: {
     crawlLinks: true
   },
-  routeRules: {
-    '/gamehub-compat': { redirect: { to: '/gamehub/compat', statusCode: 301 } }
-  },
-  css: ['~/assets/css/base.css', '~/assets/css/xiaoji.css'],
+  css: ['~/assets/css/index.css'],
   hooks: {
     'components:extend'(components) {
       for (let i = components.length - 1; i >= 0; i--) {

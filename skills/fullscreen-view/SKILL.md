@@ -9,15 +9,15 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 
 | URL | 呈现 | 用途 |
 |---|---|---|
-| `/demos/code-rain`、`/gamehub/compat` | 带导航 | 正常浏览：nav + 全屏入口 |
-| `/demos/code-rain?full=1`、`/gamehub/compat?full=1` | 无导航（纯舞台） | 投屏展示、封面截图 |
+| `/demos/code-rain`、`/gamehub/timeline` | 带导航 | 正常浏览：nav + 全屏入口 |
+| `/demos/code-rain?full=1`、`/gamehub/timeline?full=1` | 无导航（纯舞台） | 投屏展示、封面截图 |
 
 ## 实现（3 处配合）
 
 1. `app/layouts/default.vue`：**唯一的 layout**，只做编排——渲染 `<AppSiteNav />`、`<AppCaseShell :show-shell="showShell" :full="isFull" />`、`<slot />`。`isFull = route.query.full === '1'`（全屏是**站点级**的展示模式，任何页面加这个 query 都生效）；`showShell` = 案例页（路径段推导 `/demos/*` 或 `/<站点>/<案例>`）**或**页面声明了 `shellLinks`，决定外壳与「进入全屏」入口是否显示。变量表达「是否展示外壳」，不再用「是否案例页」命名。
    - nav **始终渲染**（不写 `v-if`），隐藏交给 CSS → 两种模式的 DOM 结构一致，hydration 不会 mismatch。
    - `useHead({ htmlAttrs })` 把 `class="is-full"` 写到 `<html>` 上。**本站是纯 SSG、构建期没有 query**（见 `render-mode`），所以预渲染 HTML 里这段恒为空、`is-full` 实际靠第 3 步内联脚本补；这段只在「将来切混合模式、路由走 SSR 时」才会服务端写对，当前是幂等兜底。
-2. `app/assets/css/base.css`：全屏的实际开关。
+2. `app/assets/css/site.css`（由 `index.css` 引入）：全屏的实际开关。
 
    ```css
    @property --nav-h { syntax: '<length>'; inherits: true; initial-value: 56px; }
@@ -69,7 +69,7 @@ description: sketch 项目的全屏视图约定：案例页同一个 URL 加 ?fu
 | `-pt-nav-2` | `padding-top: calc(var(--nav-h) - var(--spacing) * 2)` | 占位往里收 N 个间距单位 |
 
 - 后两条是 `uno.config.ts` 里的**动态 shortcut**（正则 + 处理函数），返回 CSS 对象而不是工具类字符串；`shortcuts` 因此写成数组形式（`[['pt-nav', '…'], [/^pt-nav-(\d+)$/, …], …]`）。
-- `--nav-h` 是全局 CSS 变量：`base.css` 里 `:root { --nav-h: 56px }`（有导航），`html.is-full` 覆盖成 `0px`（全屏不占位）。
+- `--nav-h` 是全局 CSS 变量：`site.css` 里 `:root { --nav-h: 56px }`（有导航），`html.is-full` 覆盖成 `0px`（全屏不占位）。
 - `--nav-h` 用 `@property` 注册成 `<length>` 才能过渡：自定义属性默认不可插值，不注册的话 `padding-top: var(--nav-h)` 会在切换瞬间硬跳。注册后 `:root` 上的 `transition: --nav-h 420ms` 让占位平滑收回、页面内容跟着上移。
 - 因此**同一个页面类名在两种视图下自动正确**，页面代码不需要判断自己在哪个视图：默认视图 `min-h-screen pt-nav` = 上留 56px、内容 ≥ `100vh - 56px`；全屏视图同串类名 = 上留 0、内容 ≥ `100vh`。
 - 页面**不写 `pt-nav` 就是不占位**（案例页铺满视口、nav 悬浮其上）；写 `pt-nav` 才让位。

@@ -24,7 +24,7 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 | 情况 | 做法 | 现例 |
 |---|---|---|
 | **案例/demo 页只有一个组件** | **可以不建目录**，平铺在组目录下 `<Slug>.vue` | `gamehub/HeroPanel.vue`、`demos/CodeRain.vue` |
-| **同页有两个及以上组件**（主案例 + 简化版、对照实现等） | **建与路由末段同名的小写目录** `<组>/<slug>/`，主组件固定 `index.vue`，其余以差异名平铺同目录 | `gamehub/compat/index.vue` + `Simple.vue` → `<GamehubCompat />`、`<GamehubCompatSimple />` |
+| **同页有两个及以上组件**（主案例 + 简化版、对照实现等） | **建与路由末段同名的小写目录** `<组>/<slug>/`，主组件固定 `index.vue`，其余以差异名平铺同目录；若同页是多个并列案例、没有「以目录名命名」的主组件，则全部用差异名平铺 | `gamehub/timeline/Compat.vue` + `Import.vue` + `Simple.vue` → `<GamehubTimelineCompat />`、`<GamehubTimelineImport />`、`<GamehubTimelineSimple />` |
 | 单个组件带附属资源或维护文档 | 在前缀组内再建 `<name>/` 小写目录，主 SFC 用 `index.vue`，资源同目录（组件内 `import './xxx.css'`） | `ui/bubble/index.vue` + `bubble.css`、`app/case/shell/index.vue` + `index.md` |
 | 多个组件共享公共前缀 | 建小写分组目录，文件名只写差异部分 | `app/case/Card.vue` → `<AppCaseCard />` |
 | 只分组但不想改组件名 | 子目录用括号 `(name)`，Nuxt 跳过该段 | `demos/(shared)/Xxx.vue` → `<DemosXxx />` |
@@ -53,12 +53,12 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 
 | 对象 | 规则 | 示例 |
 |---|---|---|
-| 目录名（分类、页目录、组件目录） | **小写 / kebab-case** | `app/`、`gamehub/compat/`、`ui/bubble/` |
+| 目录名（分类、页目录、组件目录） | **小写 / kebab-case** | `app/`、`gamehub/timeline/`、`ui/bubble/` |
 | 单文件组件 | **PascalCase** | `CodeRain.vue`、`Simple.vue` |
-| 多文件 / 页目录主组件 | 固定 `index.vue`，用目录名作组件名 | `gamehub/compat/index.vue` → `<GamehubCompat />` |
+| 多文件 / 页目录主组件 | 固定 `index.vue`，用目录名作组件名 | `ui/bubble/index.vue` → `<UiBubble />` |
 | 附带的 css / 图片 / 逻辑文件 | 小写 / kebab-case，与目录名一致 | `bubble/bubble.css` |
 
-- 自动导入名 = 路径各段 pascalize 后拼接、相邻重复段去重：`gamehub/compat/Simple.vue` → `<GamehubCompatSimple />`；`app/site/Nav.vue` → `<AppSiteNav />`；`app/GitHubMark.vue` → `<AppGitHubMark />`；`ui/bubble/index.vue` → `<UiBubble />`。目录大小写不进组件名（Nuxt 自动 pascalize）。
+- 自动导入名 = 路径各段 pascalize 后拼接、相邻重复段去重：`gamehub/timeline/Compat.vue` → `<GamehubTimelineCompat />`；`app/site/Nav.vue` → `<AppSiteNav />`；`app/GitHubMark.vue` → `<AppGitHubMark />`；`ui/bubble/index.vue` → `<UiBubble />`。目录大小写不进组件名（Nuxt 自动 pascalize）。
 - 模板里用带前缀的静态标签（编译期解析）；动态组件用 `resolveComponent('UiBubble')` 或 `import { UiBubble } from '#components'`，名字必须是字面量字符串；显式 import 写完整路径（此时局部名不带前缀）。
 - 组件同目录可放 `.ts` hook（如 `app/case/snap-deck/useSnapDeck.ts`）；`nuxt.config.ts` 的 `components:extend` hook 过滤非 `.vue` 文件，避免 hook 被扫成自动导入组件。
 - 移动、改名或迁移子目录后，查 `.nuxt/components.d.ts`（含 `Lazy*` 版本）确认新名，并同步改页面中所有带前缀的标签。
@@ -91,9 +91,10 @@ app/components/
 │       ├── index.vue        # <UiBubble />
 │       └── bubble.css
 ├── gamehub/                 # 复刻案例组（对应 /gamehub/*）
-│   ├── compat/              # 同页多组件，独占页目录
-│   │   ├── index.vue        # <GamehubCompat />
-│   │   └── Simple.vue       # <GamehubCompatSimple />
+│   ├── timeline/            # 同页三案例，独占页目录；各自独立实现
+│   │   ├── Compat.vue       # <GamehubTimelineCompat />
+│   │   ├── Import.vue       # <GamehubTimelineImport />
+│   │   └── Simple.vue       # <GamehubTimelineSimple />
 │   ├── HeroPanel.vue        # <GamehubHeroPanel />（单组件平铺）
 │   ├── ReviewsPanel.vue     # <GamehubReviewsPanel />
 │   └── ScrollStage.vue      # <GamehubScrollStage />
@@ -115,7 +116,7 @@ app/components/
 
 | 现象 | 原因 | 正确做法 |
 |---|---|---|
-| 组件页空白 / 500 | 迁移子目录后自动导入名带前缀，旧标签解析不到 | 查 `.nuxt/components.d.ts`，改用 `<GamehubCompat />` 等新名 |
+| 组件页空白 / 500 | 迁移子目录后自动导入名带前缀，旧标签解析不到 | 查 `.nuxt/components.d.ts`，改用 `<GamehubTimelineCompat />` 等新名 |
 | 单文件组件套了 `Xxx/index.vue` | 误以为"组件都该有目录" | 只有一个 `.vue` 就平铺；同页多组件或带资源才建目录 |
 | 同页多个案例散落在组目录 | 只按站点建目录，没建页目录 | 建 `<组>/<slug>/`：主组件 `index.vue`、其余同目录 |
 | 目录大小写混用（`bubble/` 与 `Bubble/`） | 把 SFC PascalCase 误套到文件夹 | 目录一律小写 / kebab-case，Nuxt 组件名不变 |
@@ -132,9 +133,9 @@ app/components/
 
 ```bash
 find app/pages app/components -type f | sort          # 目录树应与第五节一致
-grep -E 'AppCaseSnapDeck|UiBubble|GamehubCompat' .nuxt/components.d.ts
+grep -E 'AppCaseSnapDeck|UiBubble|GamehubTimeline' .nuxt/components.d.ts
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/gamehub/compat
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/gamehub/timeline
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/components/bubble
 ```
 

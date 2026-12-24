@@ -1,18 +1,19 @@
 ---
 name: icons
-description: sketch 项目图标使用约定。项目自身 UI 一律用 @lucide/vue；复刻案例内部优先沿用原站图标与素材，保证还原度。
+description: sketch 项目图标使用约定。默认用 @lucide/vue 组件导入；快速简化原型可用 UnoCSS i-lucide-* 类名；复刻案例内部优先沿用原站图标与素材，保证还原度。
 ---
 
 # 图标约定
 
-依赖已安装：`@lucide/vue`（`^1.94.0`，ISC）。分两条轨道，**别混用**：
+依赖已安装：`@lucide/vue`（`^1.94.0`，ISC），另有 `@iconify-json/lucide`（devDependency，供 UnoCSS 类名方式使用）。按场景选一条轨道，**别混用**：
 
 | 范围 | 用什么 | 原因 |
 |---|---|---|
-| 项目自身外壳：导航、返回、全屏入口、文档 sidebar、站点页按钮/列表、首页 hero | `@lucide/vue` 具名组件 | 风格统一、矢量、随字号与 `currentColor` 变化 |
-| 复刻案例内部（如 `compat/index.vue` / `ReviewsPanel.vue`） | **优先用原站图标/素材**（原站 svg、webp、图标字体、CSS 图形） | 复刻的目标是还原，替换成 lucide 会失真 |
+| **默认**：项目自身外壳（导航、返回、全屏入口、文档 sidebar、站点页按钮/列表、首页 hero）与自有 demo | `@lucide/vue` 具名组件（显式 import） | 风格统一、矢量、随字号与 `currentColor` 变化，支持 `:size` / `:stroke-width` / `<component :is>` |
+| **快速简化原型**：只保留「形」的最小学习版案例（如 `gamehub/timeline/Simple.vue`） | UnoCSS `i-lucide-<name>` 类名 | 省去 import 与组件声明，和静态外观的 UnoCSS 工具类一体，适合快速搭形 |
+| 复刻案例内部（如 `Compat.vue` / `ReviewsPanel.vue`） | **优先用原站图标/素材**（原站 svg、webp、图标字体、CSS 图形） | 复刻的目标是还原，替换成 lucide 会失真 |
 
-自有 demo 内部也用 lucide（没有原站素材可沿用）。
+默认一律走组件导入；类名方式只给简化原型这类「不值得单独 import」的场景用，不在普通 UI 里图省事替换。
 
 ## 用法
 
@@ -31,6 +32,19 @@ import { Home, Fullscreen } from '@lucide/vue'
 
 - lucide 图标不是 `app/components/` 下的自动导入组件，**必须显式 import**；数据里存图标时用 `<component :is="item.icon">`。组件目录分层与前缀见 `components`。
 - 尺寸约定：导航 14、按钮/链接 13、列表尾部箭头 17；`stroke-width` 统一 1.8（装饰性小图标 1.6）。**纯图标按钮例外**：折叠按钮 17/`2`、案例页全屏入口 15/`2.4`，都是 `h-9 w-9 rounded-[10px]` 圆角矩形，小尺寸细线看不清所以加粗。
+
+## 类名方式（快速简化原型）
+
+`uno.config.ts` 已启用 `presetIcons()` + `@iconify-json/lucide`。快速简化原型（如 `GamehubTimelineSimple` 纯形状三幕版）或确实无组件上下文（静态 HTML、内容中嵌图标）时，直接用 `i-lucide-<name>` 类名，与周围的 UnoCSS 静态样式写在一起：
+
+```html
+<i class="inline-block i-lucide-chevron-down text-[18px] text-[#a1a1a6]" aria-hidden="true" />
+```
+
+- `presetIcons()` 只生成 mask + `1em` 宽高，不含 `display`；在 `<i>` / `<span>` 等行内元素上要补 `inline-block`。默认尺寸 `1em`（随字号）、mask 模式用 `currentColor`（`text-*` 控色）。
+- **与 `@lucide/vue` 是两套数据源**：类名不支持 `:size` / `:stroke-width` / `<component :is="item.icon">` / 图标内动画，Iconify 的 lucide 线宽固定为 2。因此只是简化原型的快捷通道，项目自身 UI 与常规案例仍以具名组件导入为主（见上表）。
+- 类名前缀 `i-`，集合名 `lucide`，图标名 kebab-case（如 `ArrowUpRight` → `i-lucide-arrow-up-right`）。
+- 样式取舍（哪些保留 CSS、哪些用 UnoCSS 类名）见 `case-stage` 的「样式归属」一节。
 
 ## 折叠按钮（汉堡菜单 / disclosure button）
 
@@ -63,9 +77,10 @@ import { Home, Fullscreen } from '@lucide/vue'
 | `app/pages/skills/[...slug].vue` | `Menu` `X` `ChevronDown`（小屏文档目录折叠按钮） |
 | `app/components/demos/PicsumWall.vue` | `Shuffle`（换一批）、`LoaderCircle`（加载中）、`Copy` `Check`（复制提示） |
 | `app/pages/gamehub/index.vue` | `ArrowUpRight`（访问原站按钮）、`MoveUpRight`（列表右侧圆形图标徽章）、`ArrowLeft`（仅站点不存在时的兜底页） |
+| `app/components/gamehub/timeline/Simple.vue` | `i-lucide-chevron-down`（下拉箭头）、`i-lucide-check`（选中勾，**快速简化原型**，用 UnoCSS 类名方式） |
 
 导航共 6 项：首页 / 案例 / 随笔 / 组件 / Skills / GitHub。中间三项是**首页分区锚点** `to: '/#cases'` / `'/#demos'` / `'/#components'`（图标 `Layers` / `PenLine` / `Boxes`），点击平滑滚动，见 `fullscreen-view`；`isActive` 对含 `#` 的项返回 `false`，不做路由高亮，`:key` 用 `label` 不用 `to`。末尾是 GitHub 仓库外链（`https://github.com/chidiao/sketch`）：桌面**只显示品牌图标**（`title` / `aria-label` 补名称），小屏折叠面板里与其余项**完全一致**（图标 + 文字 + 同一套样式）。`nav` 数组用 `external: true` 标记，配 `tag` / `attrs` 在 `<a target="_blank">` 与 `NuxtLink` 间切换，桌面与折叠面板共用这一份数据。
 
 站点页不设「返回首页」链接：导航里的「首页」已经承担这个入口。列表尾部图标用 `h-8 w-8 rounded-full border` 徽章包一层，hover 时边框转品牌绿（`group-hover:border-[#d2ff30]/45`）。
 
-复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`compat/index.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。
+复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`timeline/Compat.vue` 与 `timeline/Import.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。

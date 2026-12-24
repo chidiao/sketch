@@ -1,21 +1,24 @@
 <script setup>
 definePageMeta({
-  caseNotes: true,
+  caseNotes: true
 })
-useHead({ title: 'compat 右侧动画 · 盖世游戏 · Sketch' })
+useHead({ title: '时间轴状态动画 · 盖世游戏 · Sketch' })
 </script>
 
 <template>
   <AppCaseStudy layout="horizontal">
     <template #default="{ scrollWrapper }">
-      <!-- 多案例整屏翻页：一屏一个案例，可继续往容器里加 <AppCaseSnapDeckScreen> -->
       <AppCaseSnapDeck :scroll-wrapper="scrollWrapper">
         <AppCaseSnapDeckScreen>
-          <GamehubCompat />
+          <GamehubTimelineCompat />
         </AppCaseSnapDeckScreen>
 
         <AppCaseSnapDeckScreen>
-          <GamehubCompatSimple />
+          <GamehubTimelineImport />
+        </AppCaseSnapDeckScreen>
+
+        <AppCaseSnapDeckScreen>
+          <GamehubTimelineSimple />
         </AppCaseSnapDeckScreen>
       </AppCaseSnapDeck>
     </template>

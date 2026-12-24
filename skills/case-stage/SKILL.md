@@ -25,6 +25,19 @@ description: Sketch 案例舞台、拆解文档和多屏 demo 约定。新增或
 - 图片墙等响应式布局按屏宽选择明确档位，请求图片尺寸与显示比例一致。需要纵向滚动时使用 `overflow-x-hidden`，悬浮操作用 `fixed`。
 - 页面文件通常只负责主体组件和 `useHead`；导航和案例外壳由 layout 提供。外链按钮通过 `definePageMeta({ shellLinks })` 声明。
 
+## 样式归属（软约定）
+
+按「**CSS 本身是不是案例要展示/学习的重点**」决定留在 CSS 还是交给 UnoCSS，而不是按静态/动态机械划分：
+
+| 情况 | 做法 | 现例 |
+|---|---|---|
+| 案例核心就是 CSS 属性本身 | **CSS 全部保留**，不拆成工具类，方便对照阅读 | `ui/bubble/bubble.css`：径向渐变、`inset` 阴影、伪元素高光、CSS 变量等泡泡实现 |
+| 与学习重点无关、不重要的配角元素 | 直接用 **UnoCSS 类名**快速搭形 | `GamehubTimelineSimple.vue` 的舞台渐变背景、外壳、搜索框、badge、色块、骨架条（图标也用 `i-lucide-*`，无外链图片或内联 SVG） |
+| 有价值的关键类名、状态过渡、交错延迟、关键帧 | 仍**保留在 scoped CSS** 里集中维护 | `GamehubTimelineSimple.vue` 的 `scene/tp/pk` 过渡、点击波纹、勾选回弹、`calc(var(--i) * ...)` |
+| UnoCSS 类名拼得过长、影响可读性 | 也可以抽成 CSS 类名维护 | 以读起来清楚为准，别硬堆长串工具类 |
+
+这是**权重不高的软约定**，不必严格套用；具体案例有需要时用户会另行说明。图标仍遵循默认组件导入、快速简化原型用 `i-lucide-*` 类名的分工（见 `icons`）。
+
 ## 多屏吸附案例
 
 `gamehub/ScrollStage.vue` 使用共享 `useSnapScroll`：组件手写每屏 `.screen` DOM，根节点用 `useTemplateRef('stage')`，composable 在 `onMounted` 查询 `.screen`。多屏根容器不加 `pt-nav`，每屏至少 `100vh`；Lenis 默认以 window 为滚动载体。
@@ -35,17 +48,17 @@ description: Sketch 案例舞台、拆解文档和多屏 demo 约定。新增或
 
 ## 多案例整屏翻页容器
 
-一个页面要按整屏翻页展示多屏内容时，用 `AppCaseSnapDeck` + `AppCaseSnapDeckScreen`，由案例/页面按需采用，不新建路由分类，也不改造长屏原型（如 `GamehubScrollStage` / `/gamehub/scroll`）。两种典型用法：页面用插槽逐屏插入多个独立案例（`/gamehub/compat`）；单个案例组件内部用容器逐屏展示自己的多屏内容（`/demos/css-background` 的 `DemosCssBackground`，已由 `useSnapScroll` 迁移过来）。
+一个页面要按整屏翻页展示多屏内容时，用 `AppCaseSnapDeck` + `AppCaseSnapDeckScreen`，由案例/页面按需采用，不新建路由分类，也不改造长屏原型（如 `GamehubScrollStage` / `/gamehub/scroll`）。两种典型用法：页面用插槽逐屏插入多个独立案例（`/gamehub/timeline`）；单个案例组件内部用容器逐屏展示自己的多屏内容（`/demos/css-background` 的 `DemosCssBackground`，已由 `useSnapScroll` 迁移过来）。
 
 - 目录 `app/components/app/case/snap-deck/`：`index.vue` 提供 `<slot />` 舞台并调用**同目录独立 hook** `useSnapDeck.ts`；`Screen.vue` 提供 `<section class="deck-screen">` 包裹单个案例；`useSnapDeck.ts` 独立于原 `useSnapScroll`，只吸附容器的直接子级 `.deck-screen`（`:scope > .deck-screen`），不足两屏不启用引擎，卸载顺序仍为 `observer.disconnect()` → `detach()` → `snap.destroy()` → `lenis.destroy()`，并返回 `activeIndex` 写到容器 `data-active`。
 - 滚动载体双模式：默认以 `window` 滚动；`AppCaseStudy` 内联模式下，页面把 slot 的 `scroll-wrapper` getter 传给 `<AppCaseSnapDeck :scroll-wrapper="scrollWrapper" />`，hook 便以该面板为 Lenis `wrapper`、容器为 `content`。`lenis/snap` 的 `addElements` 使用 document 坐标，与自定义 wrapper 不兼容，故 wrapper 模式改用相对内容的数值 `snap.add()`，并用 `ResizeObserver` 跟随 wrapper 尺寸刷新吸附点与 `--deck-screen-h`（`.snap-deck` / `.deck-screen` 的高度变量），文档展开导致舞台高度变化时仍按整屏吸附。
-- 用法：页面里 `<AppCaseSnapDeck>` 下每放一个 `<AppCaseSnapDeckScreen>` 即多一屏案例，插槽内直接塞案例组件。现网示例 `/gamehub/compat`：第一屏 `GamehubCompat`，第二屏 `GamehubCompatSimple`（两组件同属 `app/components/gamehub/compat/`，见 `components`）。后者是同一动画的三幕最小学习版：用 UnoCSS 工具类搭「按钮 + 数字 + badge」三类元素，单个 `scene`（1 全部 → 2 选机型 → 3 结果）替代原版 `tp/op/s3/row`；保留 `speed = 1.5` 时间轴、两次 rAF 数字补间（0→244、244→49）与两次按钮点击波纹（`@keyframes`），去掉原站素材、玻璃卡片、主卡退让与交错入场，样式由 UnoCSS 承担、只留波纹关键帧在 scoped 样式里。因少了 0.9s 大过渡，前两幕的观察停顿比原版加长、第三幕相应缩短，总周期仍为 6400ms。
-- 套了 `AppCaseSnapDeck` 的页面可以用默认页内文档：`<AppCaseStudy>` 的 `#default="{ scrollWrapper }"` 把滚动面板传给容器即可，不需要 `caseNotesMode: 'new-tab'`；`/gamehub/compat` 即按此接入（页面 `app/pages/gamehub/compat/index.vue` + 同目录 `index.md`）。仅当案例自身强依赖 `window` 滚动、无法交给 wrapper 时才退回新标签模式。
+- 用法：页面里 `<AppCaseSnapDeck>` 下每放一个 `<AppCaseSnapDeckScreen>` 即多一屏案例，插槽内直接塞案例组件。现网示例 `/gamehub/timeline`：第一屏 `GamehubTimelineCompat`，第二屏 `GamehubTimelineImport`，第三屏 `GamehubTimelineSimple`（三组件同属 `app/components/gamehub/timeline/`，见 `components`，各自独立实现、不互相复用代码）。前两屏分别复刻原站 compat 与 import 两块右侧演示，第三屏是三幕最小学习版：外壳沿用 compat 的 424×704 缩放画布与玻璃卡片（独立实现），内容只保留「形」、不放文字与游戏图；单个 `scene`（1 搜索框 + 下拉按钮 + 数字 + 四个带圆点的 badge → 2 展开 3×2 色块列表 → 3 换成 3 个选项 + 大按钮并选中首个）配合 `tp/pk` 状态类驱动全部 CSS 过渡，保留 `speed = 1.5` 时间轴与一次 rAF 数字补间（0→244）、点击波纹，总周期 6000ms 并循环。
+- 套了 `AppCaseSnapDeck` 的页面可以用默认页内文档：`<AppCaseStudy>` 的 `#default="{ scrollWrapper }"` 把滚动面板传给容器即可，不需要 `caseNotesMode: 'new-tab'`；`/gamehub/timeline` 即按此接入（页面 `app/pages/gamehub/timeline/index.vue` + 同目录 `index.md`）。仅当案例自身强依赖 `window` 滚动、无法交给 wrapper 时才退回新标签模式。
 - 容器不加 `pt-nav`，两种视图几何一致；不新增外壳按钮，`?full=1` 与封面链路照常由 layout 与 `cover-capture` 处理。已有封面不因翻页案例增减而改动。
 
 ## 验收
 
 - 普通案例与 `?full=1` 都只显示舞台主体，主体居中且没有外壳按钮进入截图。
-- `/gamehub/compat` 在内联文档模式下滚轮一次手势翻到下一屏案例（`window.scrollY` 恒为 0、滚动发生在 `.case-study__stage`），`data-active` 同步更新，开关文档及 `?full=1` 后仍正常，无控制台报错；`/demos/css-background` 九屏翻页与封面正常；`/gamehub/scroll` 原型行为不受影响。
+- `/gamehub/timeline` 在内联文档模式下滚轮一次手势翻到下一屏案例（`window.scrollY` 恒为 0、滚动发生在 `.case-study__stage`），三屏 `data-active` 同步更新，开关文档及 `?full=1` 后仍正常，无控制台报错；`/demos/css-background` 九屏翻页与封面正常；`/gamehub/scroll` 原型行为不受影响。
 - 有文档的案例可开关文档，文档内容与代码高亮正常；关闭后恢复原舞台。
 - 多屏案例一次手势吸附到一屏，键盘操作可用，卸载后 Lenis 不残留在 `<html>`。

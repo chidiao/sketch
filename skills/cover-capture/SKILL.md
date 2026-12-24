@@ -51,7 +51,7 @@ description: 为 sketch 项目的官网卡、复刻案例与自有案例生成�
 ```bash
 cd "D:/git/sketch"
 node skills/cover-capture/capture.mjs code-rain                 # 自有案例 → /demos/code-rain?full=1
-node skills/cover-capture/capture.mjs gamehub/compat           # 复刻案例 → /gamehub/compat?full=1
+node skills/cover-capture/capture.mjs gamehub/timeline        # 复刻案例 → /gamehub/timeline?full=1
 node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 ```
 
