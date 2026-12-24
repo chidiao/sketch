@@ -95,6 +95,9 @@ app/components/
 │   │   ├── Compat.vue       # <GamehubTimelineCompat />
 │   │   ├── Import.vue       # <GamehubTimelineImport />
 │   │   └── Simple.vue       # <GamehubTimelineSimple />
+│   ├── svg/                 # 同页两案例，独占页目录；各自独立实现
+│   │   ├── Trace.vue        # <GamehubSvgTrace />
+│   │   └── Dimensity.vue    # <GamehubSvgDimensity />
 │   ├── HeroPanel.vue        # <GamehubHeroPanel />（单组件平铺）
 │   ├── ReviewsPanel.vue     # <GamehubReviewsPanel />
 │   └── ScrollStage.vue      # <GamehubScrollStage />

@@ -19,6 +19,15 @@ export const sites = [
         tags: ['Vue 3', 'Nuxt 4', 'Web Animation']
       },
       {
+        title: 'SVG 驱动动画',
+        label: '路径流光 · 仪表盘',
+        desc: '描边流光 + rAF 圆弧刻度补间 · 两屏翻页展示',
+        to: '/gamehub/svg',
+        cover: '/covers/gamehub/svg.webp',
+        hue: ['#84CC16', '#22D3EE'],
+        tags: ['Vue 3', 'SVG', 'CSS Animation', 'rAF']
+      },
+      {
         title: '玩家评价滚动',
         label: '评论滚动动画',
         desc: '双向跑马灯 · 无缝循环 + 悬停暂停 + 两侧渐隐',
