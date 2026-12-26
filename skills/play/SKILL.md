@@ -49,10 +49,12 @@ description: Sketch 的 /play 随笔场：不出导航栏的空白画布分类�
 1. 随笔写在 page 的插槽里。
 2. 满意了**手动提交**这个 page —— 这次提交就是模板更新。
 
-想在提交前保护随笔不被 `git add .` 顺手收走，两种办法：
+仓库默认已经把 `app/pages/play/` 排除掉了，随笔改完不会被 `git add .` 顺手收走。
 
-- **还没跟踪**：把该 page 加进 `.gitignore`（仓库里预留了注释掉的规则，见 `.gitignore` 末尾）。注意 page 是路由的一部分，ignore 后新克隆会缺这个路由。
-- **已经跟踪**：`.gitignore` 对已跟踪文件无效，用 `git update-index --skip-worktree <文件>`（这才是对已跟踪文件生效的开关）。
+- **`.gitignore`** 里有一条 `app/pages/play/`（目录级，以后新增的 page 文件也挡得住）。注意 page 是路由的一部分，ignore 后新克隆会缺这两个路由 —— 基线版本已经提交过，仓库里仍然保留。
+- **已跟踪文件靠 `skip-worktree`**：`.gitignore` 对已跟踪文件无效，仓库默认给两个 page 设了 `git update-index --skip-worktree`。效果是 `git status` 看不到随笔改动，`git add .` 也不会把它们收进去。
+- **想提交随笔时**先解除开关：`git update-index --no-skip-worktree app/pages/play/index.vue`（cover 同理），提交完再 `git update-index --skip-worktree` 设回去。
+- 舞台组件 `app/components/play/` **不在**排除范围内 —— 它是页面几何，随仓库走。
 
 ## 布局
 
@@ -70,8 +72,48 @@ description: Sketch 的 /play 随笔场：不出导航栏的空白画布分类�
 - 位置 `fixed left-6 top-6`（没有导航，不用案例外壳的 `top-[72px]`）。
 - 按钮：预设面板、背景面板、返回主页。两个面板互斥展开。
 - **没有收起按钮**：显隐走 `useIdleChrome(1500)`，初始隐藏，指针/按键唤出，静止 1.5s 淡出 —— 无头截图时没有指针事件，按钮组始终不入镜。
-- 背景预设（`app/assets/css/play.css` 的 `.play-bg-*`）取自全站常用底纹：纯墨 / 瓷砖柔光 / 网格 / 斜纹 / 光晕场。新增背景时在 `usePlayBackground.ts` 与 `play.css` 两处同步。
+- **面板打开时不自动隐藏**：否则面板会连同按钮组一起淡出，用户还没点完就看不见了，所以 `panel` 非空时按钮组强制保持可见。
+- 背景预设（`app/assets/css/play.css` 的 `.play-bg-*`）分 **4 类**，面板按组渲染，组之间加浅分割线（`border-white/8`）：
+
+  | 组 | 预设 |
+  |---|---|
+  | **柔光**（低饱和双色氛围） | 瓷砖柔光 / 紫罗兰柔光 / 天青柔光 / 暖阳柔光 / 玫瑰柔光 |
+  | **纹理** | 网格 / 斜纹 |
+  | **光晕场** | 光晕场 / 极光场 |
+  | **纯色** | 纯墨 |
+
+  分组定义在 `usePlayBackground.ts` 的 `PLAY_BACKGROUND_GROUPS`（组顺序即面板顺序），每个预设用 `group` 字段归类。新增背景时在 `usePlayBackground.ts` 与 `play.css` 两处同步，id 要一一对应。
 - 背景选择写 `localStorage['sketch:play:bg']`，所有 /play 页面共用；URL 上的 `?bg=` 优先（截图脚本靠它锁定背景）。
+
+## 自定义背景（agent 出封面时用）
+
+预设里没有跟案例搭的底纹时，**不用改框架**：给舞台组件传 `background` prop。`<Play />` 与 `<PlayCover />` 都有这个 prop。
+
+| 传值 | 效果 |
+|---|---|
+| 空 / 不传 | **不覆盖**，走页面预设背景（非自定义方案） |
+| 类名，如 `play-bg-violet` | 追加成背景覆盖层的 class |
+| CSS 字符串，如 `background: #0d0b14; ...` | 作为背景覆盖层的内联 style |
+
+判定规则：值里含 `:` 或 `;` 就算 CSS 字符串，否则算类名（`splitBackground()`，在 `usePlayBackground.ts`）。
+
+写法：
+
+```vue
+<PlayCover :background="coverBg">
+  <AppCodeBlock :tabs="tabs" />
+</PlayCover>
+```
+
+```ts
+const coverBg = 'background: #0d0b14; background-image: radial-gradient(70% 62% at 32% 30%, #a78bfa4d, transparent 72%)'
+```
+
+- 覆盖层是 `fixed inset-0 size-full`，**铺满整个视口**，遮挡页面预设背景；主体在 `z-1`、盖在它上面。
+- 覆盖层在画幅之外，所以裁切 `[data-play-stage]` 得到的 800×500 里背景也是满的。
+- **主体与背景分开**：主体留在默认插槽（72px 留白、居中），背景层单独铺，互不影响。
+- 「画幅是空的」检测只看主体插槽（`[data-play-subject]`），背景不算主体。
+- **面板里没有自定义入口**：背景预设只有 4 类固定档位，自定义是出封面时的临时手段，不进用户界面，也不改 `usePlayBackground` 的预设逻辑。
 
 ## 封面台：出封面的流程
 
@@ -79,9 +121,9 @@ description: Sketch 的 /play 随笔场：不出导航栏的空白画布分类�
 
 需要出封面时（默认链路做不到，或用户明确要求用这条路）：
 
-1. **临时填充主体** → 写进 `app/pages/play/cover.vue` 的插槽里（例如 `<UiBubble bare :size="120" :gap="28" :colors="[...]" />`）。
+1. **写主体** → 写进 `app/pages/play/cover.vue` 的插槽里（例如 `<UiBubble bare :size="120" :gap="28" :colors="[...]" />`）。
 2. **截取** → `node skills/cover-capture/capture.mjs components/<slug>`（见 `cover-capture`），按 `[data-play-stage]` 元素裁切，输出 `public/covers/components/<slug>.webp`。画幅是空的时候脚本会警告。
-3. **清空** → 把插槽内容删掉，页面回到空白。
+3. **不必立刻擦除** → 出完封面把主体留在插槽里。下次有新的封面需求时，**先擦掉旧主体再写新的**，否则两个主体会叠在同一张画幅里。
 
 构图约定：主体在画幅正中，四周留白 72px（封面台的固定内边距）。展示型组件要能直接摆在任意背景上时，加 `bare` 之类的开关 prop（泡泡组件的 `bare` 会去掉舞台底色与内边距）。
 

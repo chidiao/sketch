@@ -33,12 +33,20 @@ const debugPort = Number(opt('debug-port', '9224'))
 const videoTime = opt('video-time', null)
 const scroll = opt('scroll', null)
 const bg = opt('bg', null)
+// 组件封面的背景优先级：柔光 > 光晕场/其他 > 纯黑。
+// id 与 app/composables/usePlayBackground.ts 的 PLAY_BACKGROUNDS 一一对应，改预设时两处同步。
+const COMPONENT_BG_PRIORITY = [
+  'tile', 'violet', 'azure', 'amber', 'rose',
+  'glow', 'aurora', 'grid', 'stripes', 'ink',
+]
+// 用户用 --bg 指定的优先；没指定就按优先级取第一个（默认柔光）
+const usedBg = bg || COMPONENT_BG_PRIORITY[0]
 // components/<slug> 走 /play/cover 舞台：按舞台元素裁切，输出仍是 800×500
 const isComponent = target.startsWith('components/')
 const isDemo = !target.includes('/')
 const rel = isComponent ? target : isDemo ? `demos/${target}` : target
 const query = isComponent
-  ? (bg ? `?bg=${bg}` : '')
+  ? `?bg=${usedBg}`
   : '?full=1'
 const url = `http://localhost:${port}/${isComponent ? 'play/cover' : rel}${query}`
 const tag = target.replace(/\//g, '-')
@@ -177,16 +185,18 @@ try {
     const r = await send('Runtime.evaluate', {
       expression: `(()=>{const el=document.querySelector(${JSON.stringify(clipSelector)});
         if(!el)return null;const b=el.getBoundingClientRect();
+        const subject=el.querySelector('[data-play-subject]')||el;
         return JSON.stringify({x:b.x+window.scrollX,y:b.y+window.scrollY,width:b.width,height:b.height,
-          empty:el.querySelectorAll('*').length===0})})()`,
+          empty:subject.querySelectorAll('*').length===0})})()`,
       returnByValue: true,
     })
     const raw = r.result?.result?.value
     if (!raw) throw new Error(`页面上找不到 ${clipSelector}`)
     clip = JSON.parse(raw)
     console.log(`裁切 ${clipSelector} → ${Math.round(clip.width)}×${Math.round(clip.height)}`)
+    console.log(`背景 ${usedBg}${bg ? '（--bg 指定）' : '（默认柔光）'}`)
     // 画幅是空的说明没填内容，多半是插槽里还没写主体或已被清空
-    if (clip.empty) console.warn('⚠ 画幅是空的：先往 app/pages/play/cover.vue 的插槽里写好主体再截')
+    if (clip.empty) console.warn('⚠ 画幅里没有主体：先往 app/pages/play/cover.vue 的插槽里写好主体再截（背景覆盖层不算主体）')
   }
 
   const shot = await send('Page.captureScreenshot', {

@@ -4,7 +4,7 @@
 import { Home, LayoutGrid, Palette } from '@lucide/vue'
 import { playPresets } from '~/data/play'
 
-const { current, backgrounds, setBackground } = usePlayBackground()
+const { current, groups, setBackground } = usePlayBackground()
 
 type PanelKind = 'presets' | 'background' | null
 const panel = ref<PanelKind>(null)
@@ -33,7 +33,7 @@ function chooseBackground(id: string) {
 <template>
   <div
     class="fixed left-6 top-6 z-50 transition-opacity duration-500"
-    :class="chromeVisible ? 'opacity-100' : 'pointer-events-none opacity-0'"
+    :class="panel ? 'opacity-100' : (chromeVisible ? 'opacity-100' : 'pointer-events-none opacity-0')"
     @pointerenter="showChrome"
   >
     <div class="relative flex items-center gap-2">
@@ -93,28 +93,35 @@ function chooseBackground(id: string) {
         </div>
       </Transition>
 
-      <!-- 背景预设面板 -->
+      <!-- 背景预设面板：4 组分类，组间浅分割线；末尾是自定义覆盖 -->
       <Transition name="play-panel">
         <div
           v-if="panel === 'background'"
-          class="absolute left-0 top-11 w-[190px] rounded-[12px] border border-white/12 bg-[#0b0c0e]/85 p-2 shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-xl"
+          class="absolute left-0 top-11 max-h-[calc(100vh-108px)] w-[196px] overflow-y-auto rounded-[12px] border border-white/12 bg-[#0b0c0e]/85 p-2 shadow-[0_18px_50px_rgba(0,0,0,.55)] backdrop-blur-xl"
         >
           <p class="m-0 px-1.5 pb-2 text-[10px] tracking-[.16em] text-white/35">页面背景</p>
-          <button
-            v-for="bg in backgrounds"
-            :key="bg.id"
-            type="button"
-            class="flex w-full items-center gap-2.5 rounded-[8px] px-1.5 py-1.5 text-left transition-colors hover:bg-white/6"
-            :class="bg.id === current ? 'text-[#d2ff30]' : 'text-white/65'"
-            @click="chooseBackground(bg.id)"
-          >
-            <span
-              class="h-6 w-6 flex-none rounded-[6px] border border-white/12"
-              :class="`play-bg play-bg-${bg.id}`"
-              aria-hidden="true"
-            />
-            <span class="text-[12px]">{{ bg.label }}</span>
-          </button>
+
+          <div v-for="(g, gi) in groups" :key="g.id">
+            <div :class="gi > 0 ? 'mt-1.5 border-t border-white/8 pt-1.5' : ''">
+              <p class="m-0 px-1.5 pb-1 text-[9.5px] tracking-[.18em] text-white/25">{{ g.label }}</p>
+              <button
+                v-for="bg in g.items"
+                :key="bg.id"
+                type="button"
+                class="flex w-full items-center gap-2.5 rounded-[8px] px-1.5 py-1.5 text-left transition-colors hover:bg-white/6"
+                :class="bg.id === current ? 'text-[#d2ff30]' : 'text-white/65'"
+                @click="chooseBackground(bg.id)"
+              >
+                <span
+                  class="h-6 w-6 flex-none rounded-[6px] border border-white/12"
+                  :class="`play-bg play-bg-${bg.id}`"
+                  aria-hidden="true"
+                />
+                <span class="text-[12px]">{{ bg.label }}</span>
+              </button>
+            </div>
+          </div>
+
         </div>
       </Transition>
     </div>

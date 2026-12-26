@@ -24,6 +24,35 @@ html:has(.play-bg) {
     radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #7ee8c8 11%, transparent), transparent 72%);
 }
 
+/* 柔光：低饱和双色柔光，只做氛围不抢主体 */
+.play-bg-violet {
+  --play-bg-base: #0d0b14;
+  background-image:
+    radial-gradient(70% 62% at 32% 30%, color-mix(in oklab, #a78bfa 15%, transparent), transparent 72%),
+    radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #f472b6 10%, transparent), transparent 72%);
+}
+
+.play-bg-azure {
+  --play-bg-base: #080d14;
+  background-image:
+    radial-gradient(70% 62% at 32% 30%, color-mix(in oklab, #38bdf8 14%, transparent), transparent 72%),
+    radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #818cf8 10%, transparent), transparent 72%);
+}
+
+.play-bg-amber {
+  --play-bg-base: #13100a;
+  background-image:
+    radial-gradient(70% 62% at 32% 30%, color-mix(in oklab, #fbbf24 13%, transparent), transparent 72%),
+    radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #fb7185 9%, transparent), transparent 72%);
+}
+
+.play-bg-rose {
+  --play-bg-base: #14090f;
+  background-image:
+    radial-gradient(70% 62% at 32% 30%, color-mix(in oklab, #fb7185 14%, transparent), transparent 72%),
+    radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #c084fc 10%, transparent), transparent 72%);
+}
+
 .play-bg-grid {
   --play-bg-base: #10121a;
   background-image:
@@ -43,6 +72,15 @@ html:has(.play-bg) {
     radial-gradient(ellipse at 28% 42%, #d2ff3080 0%, transparent 68%),
     radial-gradient(ellipse at 72% 34%, #a855f770 0%, transparent 68%),
     radial-gradient(ellipse at 38% 72%, #22d3ee66 0%, transparent 66%);
+}
+
+/* 光晕场：多色叠加，比柔光更亮更散 */
+.play-bg-aurora {
+  --play-bg-base: #0a0b16;
+  background-image:
+    radial-gradient(ellipse at 26% 40%, #7c3aed70 0%, transparent 66%),
+    radial-gradient(ellipse at 74% 32%, #db277770 0%, transparent 66%),
+    radial-gradient(ellipse at 40% 74%, #2563eb66 0%, transparent 64%);
 }
 
 /* 封面画幅：与首页卡片同比例，固定 800×500；自身透明，底色来自整页背景 */

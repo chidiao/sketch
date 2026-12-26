@@ -67,7 +67,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 | `--min-images` | 0 | 就绪条件再加一条：已解码图片数 ≥ N。异步出图的 demo 必填（如图墙 `--min-images 10`） |
 | `--video-time` | 无 | 精确帧：暂停视频并 seek 到指定秒（见下节） |
 | `--scroll <px>` | 无 | 截取前先滚动到指定像素位置：滚动驱动的案例要定格在某一帧/某一屏（见下节） |
-| `--bg <id>` | 无 | 组件卡专用：指定封面台的背景预设（`ink` / `tile` / `grid` / `stripes` / `glow`） |
+| `--bg <id>` | 柔光优先（默认 `tile`） | 组件卡专用：指定封面台的背景预设（`ink` / `tile` / `violet` / `azure` / `amber` / `rose` / `grid` / `stripes` / `glow` / `aurora`） |
 | `--clip <选择器>` | 组件卡为 `[data-play-stage]` | 按元素矩形裁切而不是截整屏；组件卡走画幅裁切，其它来源仍截整屏 |
 
 **注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会**立刻**判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。纯靠 `--wait` 兜底不稳（外网 CDN 一慢就截到骨架屏，图墙曾多次产出 3.9KB 的空图）。**异步出图的 demo 一律加 `--min-images`**：图墙是 logo + 9 张 picsum = 10 张，全部解码完才算就绪。
@@ -163,9 +163,13 @@ node skills/cover-capture/capture.mjs components/bubble --bg glow
 
 推导规则：`components/<slug>` → 打开 `/play/cover`（`--bg` 会追加成 `?bg=<id>`），等画面就绪后**按 `[data-play-stage]` 元素矩形裁切**，输出 `public/covers/components/<slug>.webp`。画幅本身就是 800×500，裁切后不需要再变形缩放。
 
-- **封面台默认是空白的**：画幅里什么都没有。出封面时先把主体写进 `app/pages/play/cover.vue` 的插槽里，截完清空即可。
+- **封面台默认是空白的**：画幅里什么都没有。出封面时先把主体写进 `app/pages/play/cover.vue` 的插槽里。**截完不必清空**；下次要出别的封面时，先擦掉旧主体再写新的。
 - 画幅是空的时候脚本会打警告「画幅是空的」，说明还没填内容。
 - 背景由 `?bg=` 锁定，同一条命令每次跑出来的封面一致。
+- **背景默认取柔光**：按「柔光 > 光晕场/纹理 > 纯黑」挑底纹（当前默认 `tile`），色调更贴主体；用户 `--bg <id>` 指定的优先。
+- **半透明 / 毛玻璃的组件要留意吸色**：`backdrop-filter` 会把底纹透进组件内部，代码区之类的深色面可能被染绿发浑。发浑就 `--bg` 换一个更干净的底纹，或 `--bg ink`。
+- **背景按组件挑**：优先选色调跟主体搭的柔光（比如代码块配紫、彩色主体配中性）。首页卡片并排，想统一就挑同一款。
+- **预设里没有搭的就自己铺背景**：在 `app/pages/play/cover.vue` 里给 `<PlayCover>` 传 `background` prop（类名或 CSS 字符串），覆盖层会铺满视口并遮住页面背景（见 `play` skill）。脚本不用加参数。
 - 画幅元素带 `data-play-stage` 标记；新增别的「画幅页」时，用 `--clip <选择器>` 指定裁切对象即可。
 - `AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。组件卡用实拍封面时写 `cover: '/covers/components/<slug>.webp'`；写 `'Bubble'` 这类非路径字符串会渲染成 8:5 渐变文字封面；`''` 是柔光占位块（见 `home-card`）。
 

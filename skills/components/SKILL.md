@@ -99,7 +99,7 @@ app/components/
 │       └── bubble.css
 ├── play/                    # /play 随笔场舞台（对应 /play/**，见 play skill）
 │   ├── index.vue            # <Play />（整屏画布 + 插槽）
-│   └── cover.vue            # <PlayCover />（800×500 画幅 + 插槽）
+│   └── cover.vue            # <PlayCover />（800×500 画幅 + 主体插槽 + background prop 覆盖背景）
 ├── gamehub/                 # 复刻案例组（对应 /gamehub/*）
 │   ├── timeline/            # 同页三案例，独占页目录；各自独立实现
 │   │   ├── Compat.vue       # <GamehubTimelineCompat />
