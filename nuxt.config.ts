@@ -11,7 +11,8 @@ export default defineNuxtConfig({
     }
   },
   prerender: {
-    crawlLinks: true
+    crawlLinks: true,
+    routes: ['/play', '/play/cover']
   },
   css: ['~/assets/css/index.css'],
   hooks: {

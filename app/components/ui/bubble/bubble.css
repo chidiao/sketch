@@ -9,6 +9,12 @@
   background: linear-gradient(135deg, #0f172a 0%, #020617 55%, #1e293b 100%);
 }
 
+/* 裸模式：拿掉舞台底色与内边距，直接摆在任意背景上 */
+.bubble-stage.is-bare {
+  padding: 0;
+  background: none;
+}
+
 /* 泡泡本体 */
 .bubble {
   position: relative;

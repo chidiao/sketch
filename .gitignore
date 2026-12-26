@@ -36,6 +36,12 @@ desktop.ini
 .cover-chrome-*
 .tmp-*
 
+# /play 随笔：模板就写在 page 文件里。
+# 想保护随笔内容时手动加下面这行（注意：page 是路由的一部分，ignore 后新克隆会缺这个路由，
+# 更稳妥的做法是 git update-index --skip-worktree <文件>）：
+# app/pages/play/index.vue
+# app/pages/play/cover.vue
+
 # Agent scratch / cache (Qoder)
 .qoder-*
 .qoder/

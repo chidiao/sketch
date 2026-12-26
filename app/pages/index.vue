@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Sparkles } from '@lucide/vue'
+import { PenLine, Sparkles } from '@lucide/vue'
 import { ofCategory, SHOW_PROJECTS_SECTION } from '~/data/cases'
 import type { CaseItem, HomeCardItem, HomeGroup } from '~/data/types'
 
@@ -57,6 +57,15 @@ const groups = computed<HomeGroup[]>(() => {
           滚动的节奏、光影的层次、刚好停住的那一帧。<br>
           把让人多看一眼的瞬间，重新做一遍。
         </p>
+        <div class="mt-7">
+          <NuxtLink
+            to="/play"
+            class="inline-flex items-center gap-2 rounded-[11px] border border-[#d2ff30]/30 bg-[#d2ff30]/8 px-4 py-2.5 text-[13px] font-medium text-[#d2ff30] transition-colors duration-300 hover:border-[#d2ff30]/60 hover:bg-[#d2ff30]/14"
+          >
+            <PenLine :size="14" :stroke-width="1.8" />
+            Playground
+          </NuxtLink>
+        </div>
       </div>
     </header>
 

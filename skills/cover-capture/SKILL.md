@@ -5,13 +5,14 @@ description: 为 sketch 项目的官网卡、复刻案例与自有案例生成�
 
 # 案例封面截图与压缩
 
-新增案例时用本流程生成首页卡片封面。三类来源不同，**规格完全相同**：
+新增案例时用本流程生成首页卡片封面。四类来源不同，**规格完全相同**：
 
 | 来源 | 截什么 | 路径 |
 |---|---|---|
 | 官网卡 | 外链官网首屏 | `public/covers/<站点 slug>.webp` |
 | 复刻案例 | 本站 `/<站点>/<案例>?full=1` 纯净画面 | `public/covers/<站点>/<案例>.webp` |
 | 自有案例 | 本站 `/demos/<slug>?full=1` 纯净画面 | `public/covers/demos/<slug>.webp` |
+| 组件卡 | 本站 `/play/cover` 的 800×500 画幅（按元素裁切） | `public/covers/components/<slug>.webp` |
 
 ## 0. 只有空封面才动，其余一律不碰
 
@@ -59,13 +60,15 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
-| 第 1 个参数 | 必填 | `<slug>` 视为自有案例；含 `/` 的 `<site>/<case>` 视为复刻案例 |
+| 第 1 个参数 | 必填 | `<slug>` 视为自有案例；含 `/` 的 `<site>/<case>` 视为复刻案例；`components/<slug>` 视为组件卡（走 `/play/cover` 舞台） |
 | `--wait` | 4000 | 资源就绪后再等动画的毫秒数（视频类 6000，Canvas 类 4000，跑马灯 3500） |
 | `--port` | 3000 | dev server 端口 |
 | `--debug-port` | 9224 | CDP 端口；连续批量生成时换开避免冲突 |
 | `--min-images` | 0 | 就绪条件再加一条：已解码图片数 ≥ N。异步出图的 demo 必填（如图墙 `--min-images 10`） |
 | `--video-time` | 无 | 精确帧：暂停视频并 seek 到指定秒（见下节） |
 | `--scroll <px>` | 无 | 截取前先滚动到指定像素位置：滚动驱动的案例要定格在某一帧/某一屏（见下节） |
+| `--bg <id>` | 无 | 组件卡专用：指定封面台的背景预设（`ink` / `tile` / `grid` / `stripes` / `glow`） |
+| `--clip <选择器>` | 组件卡为 `[data-play-stage]` | 按元素矩形裁切而不是截整屏；组件卡走画幅裁切，其它来源仍截整屏 |
 
 **注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会**立刻**判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。纯靠 `--wait` 兜底不稳（外网 CDN 一慢就截到骨架屏，图墙曾多次产出 3.9KB 的空图）。**异步出图的 demo 一律加 `--min-images`**：图墙是 logo + 9 张 picsum = 10 张，全部解码完才算就绪。
 
@@ -114,19 +117,6 @@ node skills/cover-capture/capture.mjs frame-scroll --scroll 2231 --wait 1500
 
 **位置怎么算**：帧序列类案例的进度与帧号线性对应。目标位置 = 区域起点 + (目标帧索引 / (帧数 - 1)) × 可滚动距离。例：24 帧序列的第 18 帧（索引 17）在 1440×900 下为 900 + (17 / 23) × 1801.8 ≈ 2231。
 
-### 帧序列案例：直接用帧图当封面
-
-帧序列类 demo 的画面本身就是帧图，封面不必再截页面：挑一张角度好的中间帧，展平到浅色底再压成 800×500 WebP 即可。帧图带透明通道，直接丢进卡片会和深色底糊在一起，必须先 flatten。
-
-```bash
-npx -y sharp-cli -i public/frames/f12.webp -o .tmp-flat.png flatten "#eef4fc" -f png
-npx -y sharp-cli -i .tmp-flat.png -o public/covers/demos/frame-scroll.webp resize 800 500 -f webp -q 80
-```
-
-- `flatten <背景色>` 吃掉 alpha 通道；背景色取案例页的浅蓝底（#eef4fc）能跟 demo 页面接上。
-- `resize 800 500` 默认按 cover 缩放裁切，不会变形。
-- 一次只能跑一条 sharp-cli 命令，展平和压缩要分两步。
-
 ## 3. 规格要求
 
 | 项 | 值 |
@@ -162,13 +152,24 @@ npx -y sharp-cli \
 - 首页 `index.vue` 按 `category` 过滤后自动拼成各分区 grid，不需要改首页代码。
 - 改 `cover` 字段的路径指向同样属于「动封面」，已有封面不主动换（第 0 节）；只有 `cover: ''` 的空条目才值得补。
 
-### 组件卡封面（暂用文字）
+### 组件卡封面：走 `/play/cover` 画幅
 
-组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不进全屏视图（见 `fullscreen-view`），所以 `capture.mjs` 现有的「截 `?full=1` 纯净画面」链路对它不适用。
+组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不进全屏视图（见 `fullscreen-view`），所以「截 `?full=1` 纯净画面」链路对它不适用。组件封面改由 `/play/cover` 封面台产出（见 `play` skill）：
 
-`AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。目前 `cases.ts` 中 `bubble` 条目 `cover: 'Bubble'`，渲染成 8:5 渐变文字封面（不是截图）；改回 `''` 是柔光占位块，换成 `'/covers/...'` 才是实拍封面（见 `home-card`）。
+```bash
+node skills/cover-capture/capture.mjs components/bubble
+node skills/cover-capture/capture.mjs components/bubble --bg glow
+```
 
-将来要补组件卡截图封面时，需要先定第四类来源的截法（例如截展示页里的预览区元素，而非整屏），再扩展 `capture.mjs` 的参数推导与本节表格；规格仍是 800×500 WebP q80 < 100KB。
+推导规则：`components/<slug>` → 打开 `/play/cover`（`--bg` 会追加成 `?bg=<id>`），等画面就绪后**按 `[data-play-stage]` 元素矩形裁切**，输出 `public/covers/components/<slug>.webp`。画幅本身就是 800×500，裁切后不需要再变形缩放。
+
+- **封面台默认是空白的**：画幅里什么都没有。出封面时先把主体写进 `app/pages/play/cover.vue` 的插槽里，截完清空即可。
+- 画幅是空的时候脚本会打警告「画幅是空的」，说明还没填内容。
+- 背景由 `?bg=` 锁定，同一条命令每次跑出来的封面一致。
+- 画幅元素带 `data-play-stage` 标记；新增别的「画幅页」时，用 `--clip <选择器>` 指定裁切对象即可。
+- `AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。组件卡用实拍封面时写 `cover: '/covers/components/<slug>.webp'`；写 `'Bubble'` 这类非路径字符串会渲染成 8:5 渐变文字封面；`''` 是柔光占位块（见 `home-card`）。
+
+规格不变：800×500 WebP q80 < 100KB。
 
 ```ts
 // app/data/cases.ts
@@ -180,6 +181,8 @@ npx -y sharp-cli \
 ```bash
 curl -s -o /dev/null -w "%{http_code} %{size_download}\n" http://localhost:3000/covers/gamehub/reviews.webp
 curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/gamehub/reviews?full=1"
+curl -s -o /dev/null -w "%{http_code} %{size_download}\n" http://localhost:3000/covers/components/bubble.webp
+curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:3000/play/cover"
 ```
 
-应为 `200`、封面体积 < 100KB；再打开 webp 目视确认：**画面里不能有 nav、返回按钮、全屏入口、案例标题**，主体居中（见 `case-stage`），且动画/视频类案例要有实际内容（不是空背景）。
+应为 `200`、封面体积 < 100KB；再打开 webp 目视确认：**画面里不能有 nav、返回按钮、全屏入口、案例标题**，主体居中（见 `case-stage`），且动画/视频类案例要有实际内容（不是空背景）。组件卡封面还要额外确认：主体在画幅里居中、四周留白均匀，背景预设与预期一致。

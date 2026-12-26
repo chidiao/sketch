@@ -2,6 +2,7 @@
 //
 //   node skills/cover-capture/capture.mjs <slug>                 # 自有案例 → /demos/<slug>?full=1  → public/covers/demos/<slug>.webp
 //   node skills/cover-capture/capture.mjs <site>/<case>          # 复刻案例 → /<site>/<case>?full=1 → public/covers/<site>/<case>.webp
+//   node skills/cover-capture/capture.mjs components/<slug>      # 组件封面 → /play/cover → public/covers/components/<slug>.webp
 //   node skills/cover-capture/capture.mjs ... --wait 6000 --port 3000 --debug-port 9224 --min-images 10
 //   node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 500   # 精确截视频第 21s
 //   node skills/cover-capture/capture.mjs frame-scroll --scroll 1816                  # 精确截滚动到某个位置
@@ -31,12 +32,20 @@ const minImages = Number(opt('min-images', '0'))
 const debugPort = Number(opt('debug-port', '9224'))
 const videoTime = opt('video-time', null)
 const scroll = opt('scroll', null)
+const bg = opt('bg', null)
+// components/<slug> 走 /play/cover 舞台：按舞台元素裁切，输出仍是 800×500
+const isComponent = target.startsWith('components/')
 const isDemo = !target.includes('/')
-const rel = isDemo ? `demos/${target}` : target
-const url = `http://localhost:${port}/${rel}?full=1`
+const rel = isComponent ? target : isDemo ? `demos/${target}` : target
+const query = isComponent
+  ? (bg ? `?bg=${bg}` : '')
+  : '?full=1'
+const url = `http://localhost:${port}/${isComponent ? 'play/cover' : rel}${query}`
 const tag = target.replace(/\//g, '-')
 const png = resolve(root, `.cover-${tag}.png`)
 const out = opt('out', resolve(root, 'public/covers', `${rel}.webp`))
+// 组件封面按舞台元素裁切；其它来源仍截整屏
+const clipSelector = opt('clip', isComponent ? '[data-play-stage]' : null)
 const profile = resolve(root, `.cover-chrome-${tag}`)
 
 const chrome = [
@@ -161,7 +170,30 @@ try {
     console.log(`滚动到 ${y}px（实际 ${pos}px）`)
   }
   await sleep(wait) // 再等 hydration + 动画跑到有内容的一帧
-  const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+
+  // 按元素裁切：封面台这类「画幅」页面要的是舞台本身，不是整屏
+  let clip = null
+  if (clipSelector) {
+    const r = await send('Runtime.evaluate', {
+      expression: `(()=>{const el=document.querySelector(${JSON.stringify(clipSelector)});
+        if(!el)return null;const b=el.getBoundingClientRect();
+        return JSON.stringify({x:b.x+window.scrollX,y:b.y+window.scrollY,width:b.width,height:b.height,
+          empty:el.querySelectorAll('*').length===0})})()`,
+      returnByValue: true,
+    })
+    const raw = r.result?.result?.value
+    if (!raw) throw new Error(`页面上找不到 ${clipSelector}`)
+    clip = JSON.parse(raw)
+    console.log(`裁切 ${clipSelector} → ${Math.round(clip.width)}×${Math.round(clip.height)}`)
+    // 画幅是空的说明没填内容，多半是插槽里还没写主体或已被清空
+    if (clip.empty) console.warn('⚠ 画幅是空的：先往 app/pages/play/cover.vue 的插槽里写好主体再截')
+  }
+
+  const shot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+    ...(clip ? { clip: { ...clip, scale: 1 } } : {}),
+  })
   if (!shot.result?.data) throw new Error(`截图失败: ${JSON.stringify(shot)}`)
   writeFileSync(png, Buffer.from(shot.result.data, 'base64'))
   console.log(`截图 ${url} → ${png}`)
@@ -184,5 +216,13 @@ try {
     }
   }
   rmSync(png, { force: true })
-  try { rmSync(profile, { recursive: true, force: true }) } catch { /* Chrome 退出稍慢，无妨 */ }
+  // Chrome 退出后文件锁不会立刻释放，重试几次再删干净（否则每次留下几十 MB 的 profile）
+  for (let i = 0; i < 5; i++) {
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+      break
+    } catch {
+      await sleep(400)
+    }
+  }
 }

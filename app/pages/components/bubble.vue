@@ -4,7 +4,8 @@ useHead({ title: '光泽泡泡 · 组件 · Sketch' })
 const propRows = [
   { name: 'size', type: 'number', def: '160', desc: '泡泡直径（px）' },
   { name: 'gap', type: 'number', def: '28', desc: '泡泡间距（px）' },
-  { name: 'colors', type: '{ name, value }[]', def: '七色数组', desc: '配色列表，value 为颜色值' }
+  { name: 'colors', type: '{ name, value }[]', def: '七色数组', desc: '配色列表，value 为颜色值' },
+  { name: 'bare', type: 'boolean', def: 'false', desc: '裸模式：去掉舞台底色与内边距，直接摆在任意背景上' }
 ]
 const customColors = [
   { name: '青', value: '#0ea5e9' },

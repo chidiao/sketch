@@ -15,6 +15,8 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 | `/<站点>/<案例>`（同页多组件） | `app/components/<站点>/<slug>/index.vue` + 同目录其他组件 | `<站点><Slug>`、`<站点><Slug><Name>` |
 | `/demos/<slug>` | `app/components/demos/<Slug>.vue` 或 `demos/<slug>/` | `<Demos... />` |
 | `/components/<slug>` | `app/components/ui/<Slug>.vue` 或 `ui/<slug>/` | `<Ui... />` |
+| `/play/<预设>` | `app/components/play/<预设>.vue` | `<Play<预设>>` |
+| `/play`（索引预设） | `app/components/play/index.vue` | `<Play />` |
 | `/projects/<slug>`（预留，待收录） | `app/components/projects/<Slug>.vue` 或 `projects/<slug>/` | `<Projects... />` |
 | 无对应页面的站点 UI | `app/components/app/`、`app/components/common/` | `<App... />`、`<Common... />` |
 
@@ -46,6 +48,7 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 - `ui` 是 `/components/<slug>` 的别名，避开 `components/components`，也和站点级 `app/`、`common/` 区分开；URL 保留 `/components/...` 不动。现例：`/components/bubble` → `ui/bubble/index.vue` + `bubble.css`，页面用 `<UiBubble />`。
 - **例外**：若 `/components/*` 展示的是站点级复用基础设施（如 `/components/code-window` 展示 `AppCodeBlock`），组件仍留在 `app/code-block/`，不迁进 `ui/`。
 - `app/` 与 `common/` 仅按级别区分；`<站点 slug>/`、`demos/` 下的组件是案例主体（满屏、居中、无标题，受 `case-stage` 约束，走 `?full=1` 与 `cover-capture`）；`ui/` 下是局部可复用件，不受 `case-stage` 约束，其展示页是内容页，不进全屏视图（见 `fullscreen-view`）。
+- `play/` 下的组件是 `/play` 随笔场的预设主体（默认空白画布，见 `play` skill）；随笔场有自己的布局 `app/layouts/play.vue`（无导航栏），不走默认 layout。
 - 代码展示统一用 `app/components/app/code-block/index.vue`（`<AppCodeBlock />`，Shiki 预渲染），供案例、demo 与组件详情页复用；页面传完整有效代码片段，不要手写 Shiki HTML。`index.vue` 只 `import Window from './Window.vue'` 并以 `v-bind="$attrs"` 透传，不声明/逐个转发 props；将来要支持多外观时再把这一行换成映射切换。当前 `codeTheme` 是 Shiki 语法配色主题（默认 `'github-dark'`），用于 `Window.vue`。
 
 ## 四、命名与自动导入
@@ -82,6 +85,9 @@ app/components/
 │   ├── code-block/          # 代码展示块（index 透传，后期可扩展多外观）
 │   │   ├── index.vue        # <AppCodeBlock />（入口，透传给 Window）
 │   │   └── Window.vue       # <AppCodeBlockWindow />（窗口外观实现）
+│   ├── play/                # /play 随笔场的页面外壳（对应 /play/**）
+│   │   └── shell/
+│   │       └── index.vue    # <AppPlayShell />（悬浮按钮组：预设 / 背景 / 返回主页）
 │   ├── site/
 │   │   ├── Nav.vue          # <AppSiteNav />
 │   │   └── Tile.vue         # <AppSiteTile />
@@ -91,6 +97,9 @@ app/components/
 │   └── bubble/
 │       ├── index.vue        # <UiBubble />
 │       └── bubble.css
+├── play/                    # /play 随笔场舞台（对应 /play/**，见 play skill）
+│   ├── index.vue            # <Play />（整屏画布 + 插槽）
+│   └── cover.vue            # <PlayCover />（800×500 画幅 + 插槽）
 ├── gamehub/                 # 复刻案例组（对应 /gamehub/*）
 │   ├── timeline/            # 同页三案例，独占页目录；各自独立实现
 │   │   ├── Compat.vue       # <GamehubTimelineCompat />

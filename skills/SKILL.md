@@ -12,8 +12,10 @@ Sketch 收录界面复刻、交互 demo、展示型组件、真实项目模块�
 ## 项目地图
 
 - `app/pages/`：页面路由。案例可保持单文件；需要拆解文档时，按需采用 `app/pages/<组>/<slug>/index.vue` + `index.md`，不要求迁移其他案例。
+- `app/layouts/`：`default.vue`（带导航的默认布局）与 `play.vue`（`/play` 随笔场，无导航）。
+- `app/pages/play/`、`app/components/play/`：`/play` 随笔场的预设路由与预设主体，不进导航栏（见 [play](/skills/play/skill)）。
 - `app/components/`：站点 UI、通用组件、复刻案例主体和 demo 主体。
-- `app/data/`：`types.ts`（`Site` + 通用 `CaseItem`）、`sites.ts`（原站表，案例用 `siteId` 一对多关联）、`cases.ts`（四类条目统一数组，按 `category` 过滤）。
+- `app/data/`：`types.ts`（`Site` + 通用 `CaseItem`）、`sites.ts`（原站表，案例用 `siteId` 一对多关联）、`cases.ts`（四类条目统一数组，按 `category` 过滤）、`play.ts`（`/play` 预设注册表与封面主体清单）。
 - `skills/`：项目约定，也是 Nuxt Content 的在线文档来源。
 - `public/covers/`：首页封面素材。
 
@@ -26,6 +28,7 @@ Sketch 收录界面复刻、交互 demo、展示型组件、真实项目模块�
 | 截取或处理封面 | [cover-capture](/skills/cover-capture/skill) |
 | 案例舞台、多屏 demo、案例拆解文档 | [case-stage](/skills/case-stage/skill) |
 | 导航、全屏视图、案例外壳 | [fullscreen-view](/skills/fullscreen-view/skill) |
+| /play 随笔场、预设模板、封面台 | [play](/skills/play/skill) |
 | 任何图标 / 符号 / 箭头（含装饰性提示） | [icons](/skills/icons/skill) |
 | 构建、预渲染、数据时机 | [render-mode](/skills/render-mode/skill) |
 

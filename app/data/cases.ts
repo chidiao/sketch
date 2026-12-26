@@ -144,7 +144,7 @@ export const cases = [
     label: '光泽泡泡',
     short: '纯 CSS 光泽球',
     desc: 'inset 阴影模拟玻璃质感 + 伪元素高光，尺寸与配色可配',
-    cover: 'Bubble',
+    cover: '/covers/components/bubble.webp',
     hue: ['#86b0ed', '#9013fe'],
     to: '/components/bubble',
   },

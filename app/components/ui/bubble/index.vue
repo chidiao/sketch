@@ -4,6 +4,8 @@ import './bubble.css'
 const props = defineProps({
   size: { type: Number, default: 160 },
   gap: { type: Number, default: 28 },
+  /** 裸模式：去掉舞台底色与内边距，便于直接放到任意背景上 */
+  bare: { type: Boolean, default: false },
   colors: {
     type: Array,
     default: () => [
@@ -29,7 +31,7 @@ function bubbleStyle(value) {
 </script>
 
 <template>
-  <div class="bubble-stage" :style="stageStyle">
+  <div class="bubble-stage" :class="{ 'is-bare': bare }" :style="stageStyle">
     <div
       v-for="bubble in colors"
       :key="bubble.name"

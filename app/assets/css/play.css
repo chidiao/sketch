@@ -1,0 +1,54 @@
+/* /play 舞台：背景预设与画幅
+ * 背景类名挂在页面根节点上（布局层），与 .play-bg-* 一一对应；
+ * 背景色取自全站常用底纹（首页瓷砖、CSS 背景 demo 的网格/斜纹/光晕）。
+ */
+
+/* /play 是固定一屏的画布，文档本身不该出现滚动条。
+ * 内容更高时由根节点（h-screen overflow-y-auto）内部滚动。 */
+html:has(.play-bg) {
+  overflow-y: hidden;
+}
+
+.play-bg {
+  background-color: var(--play-bg-base, #0b0c0e);
+}
+
+.play-bg-ink {
+  --play-bg-base: #0b0c0e;
+}
+
+.play-bg-tile {
+  --play-bg-base: #0e0f16;
+  background-image:
+    radial-gradient(70% 62% at 32% 30%, color-mix(in oklab, #d2ff30 16%, transparent), transparent 72%),
+    radial-gradient(62% 56% at 86% 92%, color-mix(in oklab, #7ee8c8 11%, transparent), transparent 72%);
+}
+
+.play-bg-grid {
+  --play-bg-base: #10121a;
+  background-image:
+    linear-gradient(#ffffff14 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff14 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.play-bg-stripes {
+  --play-bg-base: #10121a;
+  background-image: repeating-linear-gradient(45deg, #ffffff12 0 10px, transparent 10px 20px);
+}
+
+.play-bg-glow {
+  --play-bg-base: #10121a;
+  background-image:
+    radial-gradient(ellipse at 28% 42%, #d2ff3080 0%, transparent 68%),
+    radial-gradient(ellipse at 72% 34%, #a855f770 0%, transparent 68%),
+    radial-gradient(ellipse at 38% 72%, #22d3ee66 0%, transparent 66%);
+}
+
+/* 封面画幅：与首页卡片同比例，固定 800×500；自身透明，底色来自整页背景 */
+.play-canvas {
+  position: relative;
+  width: 800px;
+  height: 500px;
+  overflow: hidden;
+}
