@@ -26,7 +26,7 @@ Sketch 收录界面复刻、交互 demo、展示型组件、真实项目模块�
 | 截取或处理封面 | [cover-capture](/skills/cover-capture/skill) |
 | 案例舞台、多屏 demo、案例拆解文档 | [case-stage](/skills/case-stage/skill) |
 | 导航、全屏视图、案例外壳 | [fullscreen-view](/skills/fullscreen-view/skill) |
-| 项目图标 | [icons](/skills/icons/skill) |
+| 任何图标 / 符号 / 箭头（含装饰性提示） | [icons](/skills/icons/skill) |
 | 构建、预渲染、数据时机 | [render-mode](/skills/render-mode/skill) |
 
 ## 开发环境

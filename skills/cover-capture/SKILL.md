@@ -65,6 +65,7 @@ node skills/cover-capture/capture.mjs gamehub/hero --wait 6000 --port 3001
 | `--debug-port` | 9224 | CDP 端口；连续批量生成时换开避免冲突 |
 | `--min-images` | 0 | 就绪条件再加一条：已解码图片数 ≥ N。异步出图的 demo 必填（如图墙 `--min-images 10`） |
 | `--video-time` | 无 | 精确帧：暂停视频并 seek 到指定秒（见下节） |
+| `--scroll <px>` | 无 | 截取前先滚动到指定像素位置：滚动驱动的案例要定格在某一帧/某一屏（见下节） |
 
 **注意就绪判断的盲区**：脚本等的是「非 lazy 图片全部 complete」，页面里只有 logo 之类的小图时它会**立刻**判定就绪，异步内容（接口拉数据后才渲染的 demo）还没出来就被截了。纯靠 `--wait` 兜底不稳（外网 CDN 一慢就截到骨架屏，图墙曾多次产出 3.9KB 的空图）。**异步出图的 demo 一律加 `--min-images`**：图墙是 logo + 9 张 picsum = 10 张，全部解码完才算就绪。
 
@@ -100,6 +101,31 @@ node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 800
 `--wait` 在有 `--video-time` 时可以调小到 500–800ms（画面已固定，不需要再等动画跑）。实测 `gamehub/hero` 视频时长 49.67s、5 个循环动画；目前封面用第 21s（游戏库 UI + Tomb Raider 画面）。想换帧只改秒数重跑，其它案例不受影响。
 
 **为什么不用 ffmpeg/ffprobe**：素材是原站直链，不落地到 `public/`，封面要反映本站真实渲染（含玻璃框、透视背景墙），所以仍在浏览器里定格截屏，而不是离线抽帧。
+
+### 精确帧：滚动驱动的案例
+
+滚动驱动的案例（帧序列、滚动动画）靠 `--wait` 等不到确定画面，要用 `--scroll` 定格到某个滚动位置：
+
+```bash
+node skills/cover-capture/capture.mjs frame-scroll --scroll 2231 --wait 1500
+```
+
+脚本会 `window.scrollTo(0, N)` 后回读实际位置：页面可能还没渲染出足够的可滚动高度（此时滚动被钳到 0），所以脚本每 300ms 重试一次，直到实际位置与目标相差 ≤ 2px 才继续，最多 20 次；随后再等 800ms 让该帧绘制完成。
+
+**位置怎么算**：帧序列类案例的进度与帧号线性对应。目标位置 = 区域起点 + (目标帧索引 / (帧数 - 1)) × 可滚动距离。例：24 帧序列的第 18 帧（索引 17）在 1440×900 下为 900 + (17 / 23) × 1801.8 ≈ 2231。
+
+### 帧序列案例：直接用帧图当封面
+
+帧序列类 demo 的画面本身就是帧图，封面不必再截页面：挑一张角度好的中间帧，展平到浅色底再压成 800×500 WebP 即可。帧图带透明通道，直接丢进卡片会和深色底糊在一起，必须先 flatten。
+
+```bash
+npx -y sharp-cli -i public/frames/f12.webp -o .tmp-flat.png flatten "#eef4fc" -f png
+npx -y sharp-cli -i .tmp-flat.png -o public/covers/demos/frame-scroll.webp resize 800 500 -f webp -q 80
+```
+
+- `flatten <背景色>` 吃掉 alpha 通道；背景色取案例页的浅蓝底（#eef4fc）能跟 demo 页面接上。
+- `resize 800 500` 默认按 cover 缩放裁切，不会变形。
+- 一次只能跑一条 sharp-cli 命令，展平和压缩要分两步。
 
 ## 3. 规格要求
 

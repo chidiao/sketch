@@ -114,6 +114,28 @@ export const cases = [
     tags: ['Vue 3', 'CSS', 'Lenis'],
     to: '/demos/css-background',
   },
+  {
+    id: 'frame-scroll',
+    category: 'demo',
+    label: '帧动画',
+    short: '滚动驱动帧序列',
+    desc: '滚动驱动的 360° 帧序列：等间隔抽帧 24 张，滚动直接推进帧',
+    cover: '/covers/demos/frame-scroll.webp',
+    hue: ['#22D3EE', '#d2ff30'],
+    tags: ['Vue 3', 'Canvas', 'Lenis'],
+    to: '/demos/frame-scroll',
+  },
+  {
+    id: 'frame-scroll-gsap',
+    category: 'demo',
+    label: '帧动画 · 库版',
+    short: 'ScrollTrigger 对照',
+    desc: '同一套帧内核，改用 GSAP ScrollTrigger 驱动进度与边界吸附',
+    cover: '/covers/demos/frame-scroll.webp',
+    hue: ['#a855f7', '#6366f1'],
+    tags: ['Vue 3', 'Canvas', 'GSAP'],
+    to: '/demos/frame-scroll-gsap',
+  },
 
   // ── 组件（展示型可复用件）───────────────────
   {

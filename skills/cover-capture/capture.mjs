@@ -4,6 +4,7 @@
 //   node skills/cover-capture/capture.mjs <site>/<case>          # 复刻案例 → /<site>/<case>?full=1 → public/covers/<site>/<case>.webp
 //   node skills/cover-capture/capture.mjs ... --wait 6000 --port 3000 --debug-port 9224 --min-images 10
 //   node skills/cover-capture/capture.mjs gamehub/hero --video-time 21 --wait 500   # 精确截视频第 21s
+//   node skills/cover-capture/capture.mjs frame-scroll --scroll 1816                  # 精确截滚动到某个位置
 //
 // 为什么用 CDP：localhost 页面带 Nuxt dev 的 HMR 长连接，
 // 直接 chrome --headless --screenshot 会卡住不退出；CDP 截完主动关闭即可。
@@ -29,6 +30,7 @@ const wait = Number(opt('wait', '4000'))
 const minImages = Number(opt('min-images', '0'))
 const debugPort = Number(opt('debug-port', '9224'))
 const videoTime = opt('video-time', null)
+const scroll = opt('scroll', null)
 const isDemo = !target.includes('/')
 const rel = isDemo ? `demos/${target}` : target
 const url = `http://localhost:${port}/${rel}?full=1`
@@ -135,6 +137,28 @@ try {
     const state = r.result?.result?.value
     if (typeof state !== 'string' || !state.startsWith('{')) throw new Error(`seek 失败: ${state}`)
     console.log(`定格 ${t}s → ${state}`)
+  }
+  // 滚动到指定位置再截：滚动驱动的案例要定格在某一帧/某一屏
+  if (scroll != null) {
+    const y = Number(scroll)
+    if (!Number.isFinite(y)) throw new Error('--scroll 需要像素值')
+    // 页面可能还没渲染出足够的可滚动高度（滚动被钳到 0），反复尝试并校验实际位置
+    let pos = 0
+    for (let i = 0; i < 20; i++) {
+      await send('Runtime.evaluate', {
+        expression: `window.scrollTo(0, ${y})`,
+        returnByValue: true,
+      })
+      await sleep(300)
+      const r = await send('Runtime.evaluate', {
+        expression: 'Math.round(window.scrollY)',
+        returnByValue: true,
+      })
+      pos = r.result?.result?.value ?? 0
+      if (Math.abs(pos - y) <= 2) break
+    }
+    await sleep(800) // 等落位后的那一帧绘制完成
+    console.log(`滚动到 ${y}px（实际 ${pos}px）`)
   }
   await sleep(wait) // 再等 hydration + 动画跑到有内容的一帧
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })

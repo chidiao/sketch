@@ -5,6 +5,16 @@ description: sketch 项目图标使用约定。默认用 @lucide/vue 组件导�
 
 # 图标约定
 
+## 何时必须读本文
+
+只要准备往界面上放一个「图形符号」，先读本文，包括：
+
+- 可点或可读的元素：箭头、勾、叉、展开收起、加载、播放、返回……
+- 纯装饰的提示符号：滚动提示的方向箭头、方向指示、分隔符
+- 状态标记：成功 / 警告圆点、徽标里的符号
+
+判断标准是「这个字符或图形在承担图标的作用」，与它来自组件库还是纯文本无关。一旦打算写 `↓` `→` `✓` 这类字符当图形用，就是本文的场景——**只做装饰的箭头同样算图标**。
+
 依赖已安装：`@lucide/vue`（`^1.94.0`，ISC），另有 `@iconify-json/lucide`（devDependency，供 UnoCSS 类名方式使用）。按场景选一条轨道，**别混用**：
 
 | 范围 | 用什么 | 原因 |
@@ -61,7 +71,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 
 ## 明确禁止
 
-- 用字符/emoji 当图标：`←` `→` `↗` `⤢` `⇒` `»`。一律换成 `ArrowLeft` / `ArrowRight` / `ArrowUpRight` / `ExternalLink` / `Fullscreen` 等。
+- 用字符/emoji 当图标：`←` `→` `↗` `⤢` `⇒` `»`。一律换成 `ArrowLeft` / `ArrowRight` / `ArrowUpRight` / `ExternalLink` / `Fullscreen` 等。装饰性提示符号（滚动提示箭头、方向指示）同样适用：它承担的是图标作用，不是排版字符。
 - **唯一例外**：GitHub 品牌标用 `app/components/app/GitHubMark.vue`（lucide 不含品牌图标），内联官方路径、`fill="currentColor"`、`inheritAttrs: false`；除此之外不手写 SVG、不再引一套图标库。
 - 在复刻组件里「顺手优化」原站图标为 lucide。
 
@@ -77,6 +87,7 @@ import { Home, Fullscreen } from '@lucide/vue'
 | `app/pages/skills/[...slug].vue` | `Menu` `X` `ChevronDown`（小屏文档目录折叠按钮） |
 | `app/components/demos/PicsumWall.vue` | `Shuffle`（换一批）、`LoaderCircle`（加载中）、`Copy` `Check`（复制提示） |
 | `app/pages/gamehub/index.vue` | `ArrowUpRight`（访问原站按钮）、`MoveUpRight`（列表右侧圆形图标徽章）、`ArrowLeft`（仅站点不存在时的兜底页） |
+| `app/pages/demos/frame-scroll{,-gsap}/index.vue` | `ChevronDown` `ChevronUp`（滚动提示箭头） |
 | `app/components/gamehub/timeline/Simple.vue` | `i-lucide-chevron-down`（下拉箭头）、`i-lucide-check`（选中勾，**快速简化原型**，用 UnoCSS 类名方式） |
 
 导航共 6 项：首页 / 案例 / 随笔 / 组件 / Skills / GitHub。中间三项是**首页分区锚点** `to: '/#cases'` / `'/#demos'` / `'/#components'`（图标 `Layers` / `PenLine` / `Boxes`），点击平滑滚动，见 `fullscreen-view`；`isActive` 对含 `#` 的项返回 `false`，不做路由高亮，`:key` 用 `label` 不用 `to`。末尾是 GitHub 仓库外链（`https://github.com/chidiao/sketch`）：桌面**只显示品牌图标**（`title` / `aria-label` 补名称），小屏折叠面板里与其余项**完全一致**（图标 + 文字 + 同一套样式）。`nav` 数组用 `external: true` 标记，配 `tag` / `attrs` 在 `<a target="_blank">` 与 `NuxtLink` 间切换，桌面与折叠面板共用这一份数据。
@@ -84,3 +95,12 @@ import { Home, Fullscreen } from '@lucide/vue'
 站点页不设「返回首页」链接：导航里的「首页」已经承担这个入口。列表尾部图标用 `h-8 w-8 rounded-full border` 徽章包一层，hover 时边框转品牌绿（`group-hover:border-[#d2ff30]/45`）。
 
 复刻组件里保留原站素材：`ReviewsPanel.vue` 的头像直链、`timeline/Compat.vue` 与 `timeline/Import.vue` 内原站图形、`HeroPanel.vue` 的封面 webp、实机录屏 mp4 和 poster。复刻主体优先沿用原站素材，不替换为 lucide 或自绘图。
+
+## 交付前自检
+
+改完界面先扫一遍，再交付：
+
+- 模板里有没有字符 / emoji 充当图标（`←` `→` `↓` `↑` `↗` `⤢` `⇒` `»` `✓` `✕` ……）？有就换成 lucide。
+- lucide 是否显式 `import`？`@lucide/vue` 不是自动导入组件。
+- `i-lucide-*` 类名方式是否只用在简化原型 / 静态内容里？
+- 装饰性符号（滚动提示箭头、方向指示）有没有被当成"排版字符"绕过去？
