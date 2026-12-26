@@ -1,5 +1,4 @@
 <script setup>
-// 光泽泡泡（迁移自 D:/git/code）
 import './bubble.css'
 
 const props = defineProps({
@@ -14,14 +13,14 @@ const props = defineProps({
       { name: '朱红', value: '#d0021b' },
       { name: '明黄', value: '#f8e71c' },
       { name: '薄荷', value: '#50e3c2' },
-      { name: '墨黑', value: '#4a4a4a' },
-    ],
-  },
+      { name: '墨黑', value: '#4a4a4a' }
+    ]
+  }
 })
 
 const stageStyle = computed(() => ({
   '--bubble-size': `${props.size}px`,
-  '--bubble-gap': `${props.gap}px`,
+  '--bubble-gap': `${props.gap}px`
 }))
 
 function bubbleStyle(value) {

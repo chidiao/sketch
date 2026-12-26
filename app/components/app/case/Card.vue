@@ -1,14 +1,12 @@
-<script setup>
+<script setup lang="ts">
 // 首页卡片
 import { computed } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
+import type { HomeCardItem } from '~/data/types'
 
-const props = defineProps({
-  item: { type: Object, required: true },
-  index: { type: Number, required: true },
-})
-const label = computed(() => props.item.label || props.item.name || props.item.title)
-const coverKind = computed(() => {
+const props = defineProps<{ item: HomeCardItem; index: number }>()
+const label = computed(() => props.item.label)
+const coverKind = computed<'empty' | 'image' | 'text'>(() => {
   const c = props.item.cover
   if (!c) return 'empty'
   if (/^(?:\/|https?:\/\/)/.test(c) || /\.(webp|png|jpe?g|gif|svg|avif)(?:\?|$)/i.test(c)) return 'image'

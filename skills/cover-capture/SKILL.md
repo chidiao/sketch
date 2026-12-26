@@ -42,7 +42,7 @@ description: 为 sketch 项目的官网卡、复刻案例与自有案例生成�
 
 - `--window-size=1440,900`：8:5 首屏，和卡片比例一致；`--virtual-time-budget=8000` 等动画/图片加载完。
 - 官方示例：`/covers/gamehub.webp` 来自 `https://gamehub.xiaoji.com/zh-cn/`。
-- 官网卡的封面与外链地址就是 `sites.js` 的 `cover` / `url`，首页直接拼装，不需要单独建数据条目。
+- 官网卡是 `app/data/cases.ts` 中 `category: 'case'` 且 `external: true` 的普通条目，封面与外链地址直接维护在该条目上。
 
 ## 2. 本地案例：截纯净画面（推荐一键脚本）
 
@@ -129,23 +129,24 @@ npx -y sharp-cli \
 
 ## 4. 注册到首页
 
-- 复刻案例：`app/data/sites.js` 对应 `cases` 项加 `label` / `cover` / `hue`（卡片第一行由站点 `name` 提供，`label` 是第二行的案例名，不要加 `short`）。
-- 自有案例：`app/data/demos.js` 对应条目加 `label` / `short` / `cover`。
-- 组件卡：`app/data/components.js` 对应条目加 `label` / `short` / `cover` / `hue` / `to`。
-- 首页 `index.vue` 的 `items` 自动把「官网卡 + 所有 cases + 所有 demos + 所有 components」拼成单一 grid，不需要改首页代码。
+- 复刻案例：`app/data/cases.ts` 中对应 `category: 'case'` 条目加 `siteId` / `label` / `short` / `cover` / `hue`（卡片第一行是站点名，第二行是 `short`）。
+- 自有案例：`app/data/cases.ts` 中对应 `category: 'demo'` 条目加 `label` / `short` / `cover`。
+- 组件卡：`app/data/cases.ts` 中对应 `category: 'component'` 条目加 `label` / `short` / `cover` / `hue` / `to`。
+- 项目卡：`app/data/cases.ts` 中对应 `category: 'project'` 条目，当前经 `SHOW_PROJECTS_SECTION` 并入「随笔」。
+- 首页 `index.vue` 按 `category` 过滤后自动拼成各分区 grid，不需要改首页代码。
 - 改 `cover` 字段的路径指向同样属于「动封面」，已有封面不主动换（第 0 节）；只有 `cover: ''` 的空条目才值得补。
 
 ### 组件卡封面（暂用文字）
 
 组件展示页是**内容页**（标题 + 说明 + 预览区 + Props），不是满屏舞台，也不进全屏视图（见 `fullscreen-view`），所以 `capture.mjs` 现有的「截 `?full=1` 纯净画面」链路对它不适用。
 
-`AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。目前 `components.js` 里 `cover: 'Bubble'`，渲染成 8:5 渐变文字封面（不是截图）；改回 `''` 是柔光占位块，换成 `'/covers/...'` 才是实拍封面（见 `home-card`）。
+`AppCaseCard` 的 `cover` 支持三态：图片路径、文字、空。目前 `cases.ts` 中 `bubble` 条目 `cover: 'Bubble'`，渲染成 8:5 渐变文字封面（不是截图）；改回 `''` 是柔光占位块，换成 `'/covers/...'` 才是实拍封面（见 `home-card`）。
 
 将来要补组件卡截图封面时，需要先定第四类来源的截法（例如截展示页里的预览区元素，而非整屏），再扩展 `capture.mjs` 的参数推导与本节表格；规格仍是 800×500 WebP q80 < 100KB。
 
-```js
-// app/data/sites.js 的 cases 里
-{ label: '玩家评价', cover: '/covers/gamehub/reviews.webp', hue: [...], to: '/gamehub/reviews' }
+```ts
+// app/data/cases.ts
+{ id: 'gamehub-reviews', category: 'case', siteId: 'gamehub', label: '盖世游戏', short: '评论滚动动画', cover: '/covers/gamehub/reviews.webp', hue: [...], to: '/gamehub/reviews' }
 ```
 
 ## 验收

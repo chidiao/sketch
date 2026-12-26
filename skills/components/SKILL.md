@@ -15,9 +15,10 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 | `/<站点>/<案例>`（同页多组件） | `app/components/<站点>/<slug>/index.vue` + 同目录其他组件 | `<站点><Slug>`、`<站点><Slug><Name>` |
 | `/demos/<slug>` | `app/components/demos/<Slug>.vue` 或 `demos/<slug>/` | `<Demos... />` |
 | `/components/<slug>` | `app/components/ui/<Slug>.vue` 或 `ui/<slug>/` | `<Ui... />` |
+| `/projects/<slug>`（预留，待收录） | `app/components/projects/<Slug>.vue` 或 `projects/<slug>/` | `<Projects... />` |
 | 无对应页面的站点 UI | `app/components/app/`、`app/components/common/` | `<App... />`、`<Common... />` |
 
-页面写成 `app/pages/<组>/<slug>.vue` 还是 `<slug>/index.vue` 等价，组件归属不变。组名与 `sites.js` 的 slug 对齐（现为 `gamehub`，不用厂商名 `xiaoji`）。**不要往 `app/components/` 根目录直接放 `.vue`**：会丢分类信息、拿不到前缀。
+页面写成 `app/pages/<组>/<slug>.vue` 还是 `<slug>/index.vue` 等价，组件归属不变。组名与 `sites.ts` 的 id 对齐（现为 `gamehub`，不用厂商名 `xiaoji`）。**不要往 `app/components/` 根目录直接放 `.vue`**：会丢分类信息、拿不到前缀。
 
 ## 二、建不建目录：只看同页组件数
 
@@ -37,7 +38,7 @@ description: Sketch 项目 app/components 的唯一规范：页面路由决定�
 
 | 目录 | 定位 | 依赖 | 对应页面 |
 |---|---|---|---|
-| `app/` | 站点外壳、结构性组件与展示基础设施 | 可依赖 `sites.js` / `demos.js`、品牌色、首页数据 | 无，不进首页 grid |
+| `app/` | 站点外壳、结构性组件与展示基础设施 | 可依赖 `cases.ts` / `sites.ts`、品牌色、首页数据 | 无，不进首页 grid |
 | `common/` | 站点内更底层的通用可复用件，按级别与 `app/` 区分（暂定，当前为空） | 靠 props / CSS 变量对外协议 | 无 |
 | `ui/` | `/components/*` 展示型组件 | 不依赖站点案例数据，靠 props / CSS 变量对外协议 | `/components/<slug>` 内容页 |
 | `<站点 slug>/`、`demos/` | 复刻案例与自有 demo 主体 | 复刻优先沿用原站素材与 CSS；demo 无原站素材 | `/<站点>/<案例>`、`/demos/<slug>` |
@@ -101,10 +102,11 @@ app/components/
 │   ├── HeroPanel.vue        # <GamehubHeroPanel />（单组件平铺）
 │   ├── ReviewsPanel.vue     # <GamehubReviewsPanel />
 │   └── ScrollStage.vue      # <GamehubScrollStage />
-└── demos/                   # 自有 demo 案例组（对应 /demos/*）
-    ├── CodeRain.vue         # <DemosCodeRain />
-    ├── CssBackground.vue    # <DemosCssBackground />
-    └── PicsumWall.vue       # <DemosPicsumWall />
+├── demos/                   # 自有 demo 案例组（对应 /demos/*）
+│   ├── CodeRain.vue         # <DemosCodeRain />
+│   ├── CssBackground.vue    # <DemosCssBackground />
+│   └── PicsumWall.vue       # <DemosPicsumWall />
+└── projects/                # 真实项目模块（预留，对应 /projects/*，待收录）
 ```
 
 ## 六、加新组件流程
@@ -112,7 +114,7 @@ app/components/
 1. 由页面路由定归属与主干名，按第二节判定建不建目录。
 2. 创建 `.vue`：单组件平铺 `<Name>.vue`；同页多组件 `<slug>/index.vue` + 同目录其他组件；带资源则 `<name>/index.vue` + 小写资源文件。
 3. 页面用带前缀的静态标签引用；移动或改名后查 `.nuxt/components.d.ts`。
-4. 案例主体补 `sites.js` / `demos.js`、案例页与封面（见 `cover-capture`）；展示型补 `app/data/components.js` 与 `/components/<slug>.vue` 展示页。
+4. 案例主体补 `app/data/cases.ts`（对应 `category` 与 `siteId`）、案例页与封面（见 `cover-capture`）；展示型同样补 `cases.ts` 与 `/components/<slug>.vue` 展示页。
 5. **只更新本目录树这一处清单**，再查页面状态码；涉及名称时同步 `home-card` / `icons` 的具体引用。
 
 ## 七、踩坑
@@ -128,7 +130,7 @@ app/components/
 | 同目录 `.ts` hook 出现在 `components.d.ts` | Nuxt 默认扫描 `components/` 下受支持扩展名 | 保留 `nuxt.config.ts` 的 `components:extend` 过滤（仅 `.vue` 注册） |
 | 想配 `pathPrefix: false` 去掉前缀 | 抹掉子目录带来的分类区分 | 接受前缀，前缀就是分类标识 |
 | 分组却改了组件名 | 普通子目录会进前缀 | 只想分组就用括号目录 `(name)` |
-| 组名想用 `xiaoji` | 与 `sites.js` slug、`/gamehub/*`、`public/covers/gamehub/` 不同名 | 组名跟站点 slug 走 |
+| 组名想用 `xiaoji` | 与 `sites.ts` id、`/gamehub/*`、`public/covers/gamehub/` 不同名 | 组名跟站点 id 走 |
 | 显式 import 报模块不存在 | 路径仍写 `~/components/GitHubMark.vue` | 补全子目录 `~/components/app/GitHubMark.vue` |
 | 复杂外观写成 UnoCSS shortcut | 扁平字符串堆几十条声明，难维护且易触发优先级问题 | 抽成组件 + scoped 样式（首页瓷砖由 `<AppSiteTile />` 提供） |
 

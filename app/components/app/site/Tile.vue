@@ -1,12 +1,10 @@
-<script setup>
+<script setup lang="ts">
 // 首页卡片的瓷砖外观：只管外观与链接，内容由插槽提供
 import { computed, resolveComponent } from 'vue'
+import type { Hue } from '~/data/types'
 
-const props = defineProps({
-  to: { type: String, required: true },
-  external: { type: Boolean, default: false },
-  hue: { type: Array, default: () => ['#d2ff30', '#7ee8c8'] },
-})
+const props = defineProps<{ to: string; external?: boolean; hue?: Hue }>()
+const hue = computed<Hue>(() => props.hue ?? ['#d2ff30', '#7ee8c8'])
 
 const tag = computed(() => (props.external ? 'a' : resolveComponent('NuxtLink')))
 const linkAttrs = computed(() => (props.external

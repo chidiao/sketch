@@ -7,13 +7,13 @@ description: Sketch 项目规范入口。新会话先读这里，再按任务进
 
 这是项目速览与规范导航，也是 Nuxt Content 的站内文档来源。项目级协作约束见根目录 `AGENTS.md`；实现细节以对应子 skill 为准。
 
-Sketch 收录界面复刻、交互 demo、展示型组件和拆解笔记。技术栈为 Nuxt 4、Vue 3、UnoCSS、Nuxt Content、Shiki 与 pnpm。生产构建是纯 SSG：`pnpm build` 运行 `nuxt generate`。
+Sketch 收录界面复刻、交互 demo、展示型组件、真实项目模块摘录和拆解笔记。技术栈为 Nuxt 4、Vue 3、TypeScript、UnoCSS、Nuxt Content、Shiki 与 pnpm。生产构建是纯 SSG：`pnpm build` 运行 `nuxt generate`。
 
 ## 项目地图
 
 - `app/pages/`：页面路由。案例可保持单文件；需要拆解文档时，按需采用 `app/pages/<组>/<slug>/index.vue` + `index.md`，不要求迁移其他案例。
 - `app/components/`：站点 UI、通用组件、复刻案例主体和 demo 主体。
-- `app/data/`：首页案例、demo 和组件卡片数据。
+- `app/data/`：`types.ts`（`Site` + 通用 `CaseItem`）、`sites.ts`（原站表，案例用 `siteId` 一对多关联）、`cases.ts`（四类条目统一数组，按 `category` 过滤）。
 - `skills/`：项目约定，也是 Nuxt Content 的在线文档来源。
 - `public/covers/`：首页封面素材。
 

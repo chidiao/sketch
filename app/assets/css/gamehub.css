@@ -1,5 +1,5 @@
 /* 站点风格：gamehub（gamehub.xiaoji.com）
- * 全站字体栈与渲染对齐原站；命名与 sites.js 的 slug、/gamehub/* 页面与组件前缀保持一致。
+ * 全站字体栈与渲染对齐原站；命名与 sites.ts 的 id、/gamehub/* 页面与组件前缀保持一致。
  * 要换其它站点风格：
  *   1. 新建 <站点-slug>.css
  *   2. 在 index.css 里把最后一条 import 换成新文件（保持在最末，覆盖 base.css 的字体栈）

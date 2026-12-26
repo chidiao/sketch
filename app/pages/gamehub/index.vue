@@ -1,10 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowLeft, ArrowUpRight, MoveUpRight } from '@lucide/vue'
 import { findSite } from '~/data/sites'
+import { ofSite } from '~/data/cases'
 
 const site = findSite('gamehub')
+const items = ofSite('gamehub')
 
-useHead({ title: `${site.name} · Sketch` })
+useHead({ title: `${site?.name ?? '站点'} · Sketch` })
 </script>
 
 <template>
@@ -26,17 +28,17 @@ useHead({ title: `${site.name} · Sketch` })
     <section class="mt-9">
       <div class="flex flex-col gap-2.5">
         <NuxtLink
-          v-for="(item, index) in site.cases"
-          :key="index"
+          v-for="(item, index) in items"
+          :key="item.id"
           :to="item.to"
           class="group grid grid-cols-[40px_1fr_auto] items-center gap-4 rounded-[14px] border border-white/10 bg-white/3 px-[18px] py-4 transition-all hover:translate-x-[3px] hover:border-[#d2ff30]/40 hover:bg-white/6"
         >
           <span class="text-[13px] text-white/30 tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="min-w-0">
-            <b class="block text-[15px] font-semibold">{{ item.title }}</b>
+            <b class="block text-[15px] font-semibold">{{ item.title || item.label }}</b>
             <small class="mt-1 block text-xs text-white/50">{{ item.desc }}</small>
             <span class="mt-2.5 flex gap-1.5">
-              <i v-for="tag in item.tags" :key="tag" class="rounded-full border border-white/12 px-[9px] py-[3px] text-[11px] not-italic text-white/50">{{ tag }}</i>
+              <i v-for="tag in item.tags || []" :key="tag" class="rounded-full border border-white/12 px-[9px] py-[3px] text-[11px] not-italic text-white/50">{{ tag }}</i>
             </span>
           </span>
           <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-[#d2ff30] transition-colors group-hover:border-[#d2ff30]/45">

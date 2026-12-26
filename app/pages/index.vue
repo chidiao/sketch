@@ -1,34 +1,39 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { Sparkles } from '@lucide/vue'
-import { sites } from '~/data/sites'
-import { demos } from '~/data/demos'
-import { components } from '~/data/components'
+import { ofCategory, SHOW_PROJECTS_SECTION } from '~/data/cases'
+import type { CaseItem, HomeCardItem, HomeGroup } from '~/data/types'
 
-// 首页卡片数据
-const groups = computed(() => {
+const toCard = (item: CaseItem, no: number): HomeCardItem => ({ ...item, key: item.id, no })
+
+// 首页卡片数据：统一按 category 过滤，项目在独立分区前暂并入「随笔」
+const groups = computed<HomeGroup[]>(() => {
   let no = 0
-  const withNo = (arr) => arr.map((item) => ({ ...item, no: ++no }))
-  const cases = sites.flatMap((s) => [
-    { key: `site-${s.slug}`, label: s.name, short: '官网', to: s.url, cover: s.cover, hue: s.hue, external: true },
-    ...s.cases.map((c) => ({
-      key: `case-${c.to}`,
-      label: s.name,
-      short: c.label || c.title,
-      to: c.to,
-      cover: c.cover,
-      hue: c.hue || s.hue,
-    })),
-  ])
-  return [
-    { id: 'cases', no: '01', label: '案例', en: 'CASES', items: withNo(cases) },
-    { id: 'demos', no: '02', label: '随笔', en: 'NOTES', items: withNo(demos.map((d) => ({
-      key: `demo-${d.slug}`, label: d.label || d.title, short: d.short, to: d.to, cover: d.cover, hue: d.hue,
-    }))) },
-    { id: 'components', no: '03', label: '组件', en: 'COMPONENTS', items: withNo(components.map((c) => ({
-      key: `component-${c.slug}`, label: c.label, short: c.short, to: c.to, cover: c.cover, hue: c.hue,
-    }))) },
+  const next = (items: CaseItem[]) => items.map((item) => toCard(item, ++no))
+  const result: HomeGroup[] = [
+    { id: 'cases', no: '01', label: '案例', en: 'CASES', items: next(ofCategory('case')) },
+    {
+      id: 'demos',
+      no: '02',
+      label: '随笔',
+      en: 'NOTES',
+      items: next([
+        ...ofCategory('demo'),
+        ...(SHOW_PROJECTS_SECTION ? [] : ofCategory('project')),
+      ]),
+    },
+    { id: 'components', no: '03', label: '组件', en: 'COMPONENTS', items: next(ofCategory('component')) },
   ]
+  if (SHOW_PROJECTS_SECTION) {
+    result.push({
+      id: 'projects',
+      no: '04',
+      label: '项目',
+      en: 'PROJECTS',
+      items: next(ofCategory('project')),
+    })
+  }
+  return result
 })
 </script>
 
